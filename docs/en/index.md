@@ -4,7 +4,7 @@ A plugin for playing back animations created with [SpriteStudio](https://www.web
 Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` into the 2D viewport — no code to reach the first frame.
 
 !!! tip "Try it in your browser"
-    [▶️ Run the sample project](demo/) — `examples/Ringo` exported for the Web and published
+    [▶️ Run the sample project](https://cri-middleware.github.io/SSPlayerForGodot/demo/) — `examples/Ringo` exported for the Web and published
     alongside this documentation. Nothing to install.
 
 !!! tip "No SpriteStudio data of your own yet?"
