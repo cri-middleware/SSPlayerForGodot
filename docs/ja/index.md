@@ -3,7 +3,7 @@
 [SpriteStudio](https://www.webtech.co.jp/spritestudio/) で作成したアニメーションを [Godot Engine](https://godotengine.org/) 上で再生するためのプラグインです。`.sspj` を **SS Importer** ドックにドラッグし、変換された `.ssab` を 2D ビューポートへドロップすれば、コードを書かずに再生できます。
 
 !!! tip "ブラウザで試す"
-    [▶️ サンプルプロジェクトを再生する](../demo/) — `examples/Ringo` を Web 向けに書き出し、本ドキュメントと同じサイトで公開しています。インストールは不要です。
+    [▶️ サンプルプロジェクトを再生する](https://cri-middleware.github.io/SSPlayerForGodot/demo/) — `examples/Ringo` を Web 向けに書き出し、本ドキュメントと同じサイトで公開しています。インストールは不要です。
 
 !!! tip "SpriteStudio のデータが手元に無くても始められます"
     [公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら
