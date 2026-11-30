@@ -73,7 +73,7 @@ nav:
       - AnimationPlayer 連携: workflow/animation_player.md
       - プロジェクトのエクスポート: workflow/export.md
       - 生成アセットの構成と配信: workflow/generated_assets.md
-  - ⚙️ 高度なトピック:
+  - ⚙️ 応用:
       - CLI コンバートと CI/CD: workflow/import.md
       - コマンドラインで再生を検証する: workflow/verify_playback.md
       - パフォーマンスチューニングと高度な設定: workflow/tips.md
@@ -81,9 +81,9 @@ nav:
       - SpriteStudioPlayer2D: api/player.md
       - リソース管理クラス: api/resource.md
   - 🩺 トラブルシューティング: troubleshooting.md
-  - ⚠️ 制約と適用範囲: limitations.md
-  - 🔄 マイグレーションガイド: migration_from_v1.md
-  - 🛠️ Player・SDK 開発者向けガイド:
+  - ⚠️ 制約: limitations.md
+  - 🔄 移行: migration_from_v1.md
+  - 🛠️ ビルドと構成:
       - ビルドガイド: development/build.md
       - プレイヤーの構成: development/architecture.md
   - ⚖️ ライセンス:
