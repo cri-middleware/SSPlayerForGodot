@@ -59,6 +59,25 @@ func _process(_delta: float) -> void:
 >
 > The direction, style and `frame_rate` are set from a script (`player.playback_direction`, `player.frame_rate`) and are not saved with the scene.
 
+## Waiting Until It Ends
+
+`await` on `animation_finished` waits for the animation to end, with no signal to connect:
+
+```gdscript
+func attack_then_wait() -> void:
+    player.set_loop_count(1)
+    player.set_animation("attack1")
+    player.play()
+    await player.animation_finished
+    player.set_loop_count(-1)
+    player.set_animation("wait1")
+    player.play()
+```
+
+- `animation_finished` comes only after the last loop. Under the default `loop_count` of `-1` it never comes, and the `await` never returns, so set a count first.
+- The loop count stays when the animation changes: set it back to `-1` for an animation that should loop.
+- The function is now a coroutine. A caller that has to wait for it writes `await attack_then_wait()`.
+
 ## Next
 
 - To act when an animation ends, loops or reaches a key on its timeline: [Scripting and Events](usage_scripting.md#implementing-event-driven-logic-with-signals).

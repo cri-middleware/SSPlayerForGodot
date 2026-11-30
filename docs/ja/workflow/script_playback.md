@@ -59,6 +59,25 @@ func _process(_delta: float) -> void:
 >
 > 方向・スタイル・`frame_rate` はスクリプトから設定し（`player.playback_direction` / `player.frame_rate`）、シーンには保存されません。
 
+## 再生し終わるまで待つ
+
+`animation_finished` を `await` すると、シグナルを接続せずにアニメーションの終わりを待てます。
+
+```gdscript
+func attack_then_wait() -> void:
+    player.set_loop_count(1)
+    player.set_animation("attack1")
+    player.play()
+    await player.animation_finished
+    player.set_loop_count(-1)
+    player.set_animation("wait1")
+    player.play()
+```
+
+- `animation_finished` は最後のループのあとにしか来ません。既定の `loop_count` は `-1` なので、そのままでは来ず、`await` も戻りません。先に回数を設定してください。
+- ループ回数はアニメーションを切り替えても残ります。ループさせるアニメーションでは `-1` に戻します。
+- この関数はコルーチンになります。終わるまで待ちたい呼び出し側は `await attack_then_wait()` と書きます。
+
 ## 次に読む
 
 - アニメーションの終了・ループ・タイムラインのキーに応じて処理する: [スクリプト制御とイベント](usage_scripting.md#シグナルによるイベント駆動の実装)
