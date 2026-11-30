@@ -25,7 +25,7 @@ The button plays a different section of the player's animation for each state it
 
 When several hold at once, the first of `disabled`, `pressed`, `hover`, `focused` wins.
 
-In SpriteStudio, put **labels named after the states** — `normal`, `hover`, `pressed`, `disabled`, `focused`, lowercase — on the animation the player has selected. Each state plays from its label up to the frame before the next label of any name (or to the end of the animation), and loops. A state change starts the new section from its first frame at once.
+In SpriteStudio, put **[labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after the states** — `normal`, `hover`, `pressed`, `disabled`, `focused`, lowercase — on the animation the player has selected. Each state plays from its label up to the frame before the next label of any name (or to the end of the animation), and loops. A state change starts the new section from its first frame at once.
 
 An animation does not need every label. A state with none falls back:
 

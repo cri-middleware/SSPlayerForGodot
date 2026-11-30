@@ -1,4 +1,4 @@
-# ▶️ Playing from a Script
+# 📜 Playing from a Script
 
 A `SpriteStudioPlayer2D` whose **Ssab** and **Current Animation** are set in the Inspector plays on its own when the scene starts, since **Autoplay** is on by default. A script decides what plays and when: it gives the node an `.ssab`, chooses the animation, and holds, resumes or stops it.
 

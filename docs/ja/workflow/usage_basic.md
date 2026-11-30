@@ -4,6 +4,8 @@
 
 > [!NOTE]
 > 先にインポートします。このページで置く `.ssab` は、[アセットのインポートとエディタ連携](usage_asset_pipeline.md) で `.sspj` から作ります。
+>
+> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
 
 ## 最速セットアップ: ドラッグ＆ドロップによるノード生成
 

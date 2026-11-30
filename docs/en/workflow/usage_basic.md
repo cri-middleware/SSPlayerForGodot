@@ -4,6 +4,8 @@ This page explains the basic workflow for placing and playing SpriteStudio anima
 
 > [!NOTE]
 > Import first: [Asset Import and Editor Integration](usage_asset_pipeline.md) turns your `.sspj` into the `.ssab` this page places.
+>
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ## Fastest Setup: Auto Node Creation via Drag & Drop
 
