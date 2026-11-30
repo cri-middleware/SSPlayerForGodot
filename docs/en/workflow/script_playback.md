@@ -16,9 +16,10 @@ func _ready() -> void:
     player.play()
 ```
 
-- **The path.** Conversion writes each `.sspj` to a folder of its own name, so `Ringo.sspj` becomes `res://ssab_generated/Ringo/`. To get a path exactly, right-click the `.ssab` in the FileSystem dock and choose **Copy Path**.
+- **The path.** Conversion writes each `.sspj` to a folder of its own name, so `Ringo.sspj` becomes `res://ssab_generated/Ringo/`. To get a path exactly, right-click the `.ssab` in the FileSystem dock and choose **Copy Path**. An export mode that follows dependencies leaves out a `.ssab` that only a script loads: see [Choosing an Export Mode](generated_assets.md#choosing-an-export-mode).
 - **The animation name.** `get_animation_names()` lists the animations in the `.ssab`, the same list the Inspector's **Current Animation** offers.
 - **Looping.** It loops until it is stopped, since `loop_count` is `-1` by default. Call `set_loop_count(1)` before `play()` to play it once.
+- **Switching animations.** `set_animation()` to a different animation stops playback at its start, even while another one plays, so call `play()` after it. `play()` takes the frame to start from, not an animation name.
 
 ## Adding the Node from a Script
 

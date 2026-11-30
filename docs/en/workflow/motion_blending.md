@@ -38,6 +38,8 @@ func _ready() -> void:
     player.play()
 ```
 
+The samples below use the `player` this script declares, and a `_ready()` in them stands in for the one above.
+
 Laying an animation creates the track it goes on, as needed: setting track 3 creates tracks 1 and 2 empty. `set_track_alpha()`, `set_track_blend()`, `fade_track()` and `cancel_track_fade()` do not create one: on a track that does not exist yet they return `false`, so lay the animation first, as above. `fade_track()` also returns `false` for a `duration` of 0 or less. `alpha` is not clamped to 0–1; above 1 it extrapolates.
 
 ### Additive tracks
@@ -45,12 +47,17 @@ Laying an animation creates the track it goes on, as needed: setting track 3 cre
 A `TRACK_BLEND_ADDITIVE` track adds its offset **from the setup pose** instead of pulling toward its own pose, so what is below keeps showing through. It suits an axis driven by a value — author the axis so that its middle frame is the setup pose, then scrub it:
 
 ```gdscript
-player.set_track_animation(1, "lean")
-player.set_track_blend(1, SpriteStudioPlayer2D.TRACK_BLEND_ADDITIVE)
-player.set_track_speed(1, 0.0)                # driven by hand, not by the clock
+var yaw := 0.0                                # -1 to 1, set by your game
+
+func _ready() -> void:
+    player.set_animation("idle")
+    player.set_track_animation(1, "lean")
+    player.set_track_blend(1, SpriteStudioPlayer2D.TRACK_BLEND_ADDITIVE)
+    player.set_track_speed(1, 0.0)            # driven by hand, not by the clock
+    player.play()
 
 func _process(_delta: float) -> void:
-    player.set_track_frame(1, 30.0 + yaw * 30.0)
+    player.set_track_frame(1, 30.0 + yaw * 30.0)   # frames 0-60, the setup pose at 30
 ```
 
 ## Switching with a crossfade
@@ -94,9 +101,15 @@ The incoming animation takes track 0 over **when the fade begins**, not when it 
 To blend by proportion — a walk and a run by the character's speed — put both on one track and set their weights:
 
 ```gdscript
-player.set_animation("walk")
-var walk: int = player.get_track_main_source(0)
-var run: int = player.add_track_source(0, "run", 0.0)
+var speed_ratio := 0.0                        # 0 walking to 1 running, set by your game
+var walk: int
+var run: int
+
+func _ready() -> void:
+    player.set_animation("walk")
+    player.play()
+    walk = player.get_track_main_source(0)
+    run = player.add_track_source(0, "run", 0.0)
 
 func _process(_delta: float) -> void:
     player.set_source_weight(walk, 1.0 - speed_ratio)
@@ -149,8 +162,9 @@ player.set_track_playback_direction(1,
 The **loop count** is the animation's instead: an animation laid on a track loops without end, so state the count after laying it. A track that has played its count out holds its last frame and stays mixed in until you fade or clear it:
 
 ```gdscript
-player.set_track_animation(2, "hit_react")
-player.set_track_loop_count(2, 1)              # once, then hold the last frame
+func react_to_hit() -> void:
+    player.set_track_animation(2, "hit_react")
+    player.set_track_loop_count(2, 1)          # once, then hold the last frame
 
 func _process(_delta: float) -> void:
     if player.is_track_finished(2):

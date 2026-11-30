@@ -64,7 +64,7 @@ Keep that folder (for example `res://ssab_generated/Ringo/`) intact, or move the
 
 ### The animation does not play
 
-Assigning the `.ssab` selects its first animation and draws its first frame, and **Autoplay** (on by default) starts playback when the scene starts in a running game, never in the editor. If you assign the `.ssab` from a script after the node is ready, or turned **Autoplay** off, call `play()`.
+Assigning the `.ssab` selects its first animation and draws its first frame, and **Autoplay** (on by default) starts playback when the scene starts in a running game, never in the editor. If you assign the `.ssab` from a script after the node is ready, or turned **Autoplay** off, call `play()`. The same goes after `set_animation()` to a different animation: switching stops playback at the new animation's start.
 
 ### An override does not appear on screen
 
@@ -97,6 +97,7 @@ Work down the list — each item silences audio on its own:
 2. **`play_audio` is off**, or an **`audio_backend` is assigned** and its `_play_audio()` does not reach your audio stack. Assigning a backend always suppresses the built-in player.
 3. **The sound file did not load.** Godot logs the path. `.wav` / `.ogg` import as `AudioStream`; a format Godot does not import resolves to `null` and is silently skipped.
 4. **`audio_volume` is 0**, or the bus named in `audio_bus` is muted.
+5. **An `AnimationPlayer` drives the playhead.** Each frame it sets is a seek, and a seek sounds nothing. Use an Audio Playback Track or the `audio` signal ([AnimationPlayer Integration](workflow/animation_player.md#2-setting-up-the-animationplayer)).
 
 Details in [Audio Playback](workflow/audio.md).
 

@@ -37,7 +37,10 @@ Reconvert は `_anims.res` を作り直しません。SpriteStudio でアニメ�
 
 これで AnimationPlayer のドロップダウンに、SpriteStudio で作成したアニメーション一覧が表示されるようになります！
 
-`AnimationPlayer` が再生ヘッドを駆動しているあいだは、到達したフレームごとに、そのフレームの `user_data`・`signal_emitted`・`audio` が 1 回発火します。飛び越えたフレームは発火せず、到達したフレームの音声キーは鳴りません。
+`AnimationPlayer` が再生ヘッドを駆動しているあいだは、到達したフレームごとに、そのフレームの `user_data`・`signal_emitted`・`audio` が 1 回発火します。飛び越えたフレームは発火しません。
+
+> [!IMPORTANT]
+> **`AnimationPlayer` が再生ヘッドを駆動しているあいだは、組み込みのサウンドは鳴りません。** 毎フレームの設定がシークになり、シークでは音が鳴らないためです。音は同じタイムラインの **Audio Playback Track** か、`audio` シグナルから鳴らしてください。
 
 ---
 

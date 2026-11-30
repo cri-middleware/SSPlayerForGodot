@@ -108,7 +108,7 @@ graph LR
 |---|---|
 | **Export all resources in the project** (default) | ✅ Includes every file in the project, so the `.ssab` files, images and audio all ship |
 | **Export all resources in the project except resources checked below** | ✅ Same, minus what you excluded explicitly |
-| **Export selected scenes (and dependencies)** | ✅ The `.ssab` ships because a scene references it, and its images, audio and Instance target `.ssab` ship as its dependencies |
+| **Export selected scenes (and dependencies)** | ✅ The `.ssab` ships because a scene references it, and its images, audio and Instance target `.ssab` ship as its dependencies. ⚠️ A `.ssab` that only a script loads by path is not a dependency of anything, since Godot does not follow paths in scripts: select it too, or add it to the include filter |
 | **Export selected resources (and dependencies)** | ✅ Same as above |
 
 > [!WARNING]

@@ -21,6 +21,9 @@ One of the most powerful features for Godot users is event linkage using "Signal
 * `audio(payload)`: Emitted when reaching an audio key. Observation only — the player sounds it as well unless you turn that off. See [Audio Playback](audio.md).
 * `frame_updated(frame_no)`: Emitted right after the frame's part poses are finalized. See [Part Tracking](#part-tracking-following-a-specified-part).
 
+> [!NOTE]
+> **Autoplay** starts the animation as the node becomes ready, before the `_ready()` of a script on its parent runs, so a handler connected there misses that first `animation_started`. To catch it, turn **Autoplay** off and call `play()` after connecting.
+
 All three timeline events (`user_data`, `signal_emitted`, `audio`) carry the same origin fields — `part_index`, `part_name`, `frame_no` and `source` — so a handler can tell *which* part fired without keeping a table of its own. On `user_data` and `audio` they sit in the payload; on `signal_emitted` they arrive as the separate `info` argument, because `value`'s keys are the parameter ids the animator authored and a fixed key could shadow one.
 
 ### Payload Fields
@@ -116,6 +119,8 @@ func change_costume():
 ```
 
 This feature allows you to build an efficient avatar system without needing to prepare multiple animation variations for each part. The swap reaches the parts of this player's own animation only: an Instance part's sub-animation keeps drawing from its own textures.
+
+The new image has to match the one it replaces: the same pixel size, and every cell at the same place. Each part still draws the rectangle its cell has in the original image, so a larger or re-packed image shows the wrong regions.
 
 > [!TIP]
 > ![Before outfit change](../assets/7-cellmap_override_before.png)

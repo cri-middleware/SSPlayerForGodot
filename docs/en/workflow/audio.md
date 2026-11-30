@@ -51,12 +51,16 @@ Audio is **fire-and-forget**: a sound starts at the moment its frame is passed, 
 
 The `audio` signal is an **observation channel** and fires independently of everything above: in every playback direction, in the editor, and whether or not `play_audio` is on. Use it to react to a sound (a lip-flap, a screen shake) without taking over playback, or to replace playback entirely after setting `play_audio` to `false`.
 
+The signal is not held back the way the built-in playback is, so a replacement applies the same rules itself. The sample skips a backward leg with `is_playing_forward()`. The signal also reports the frame a seek lands on, which the built-in playback does not sound: a script that seeks knows when it did and can skip that frame.
+
 ```gdscript
 func _ready() -> void:
     ss_player.set_play_audio(false)          # we will do it ourselves
     ss_player.audio.connect(_on_audio)
 
 func _on_audio(payload: Dictionary) -> void:
+    if not ss_player.is_playing_forward():
+        return                               # the built-in playback is silent on a backward leg
     var ssab: SSABResource = ss_player.get_ssab_resource()
     var stream := ssab.get_sound_stream(payload["sound_list_name_hash"], payload["sound_name_hash"])
     if stream == null:

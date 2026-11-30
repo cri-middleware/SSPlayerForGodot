@@ -51,12 +51,16 @@ func _ready() -> void:
 
 `audio` シグナルは **観測用のチャンネル**で、上記のすべてとは独立に発火します。再生方向を問わず、エディタ上でも、`play_audio` のオン / オフに関わらず発火します。再生を奪わずにサウンドへ反応したい場合（口パク、画面シェイクなど）や、`play_audio` を `false` にして再生を丸ごと置き換える場合に使います。
 
+シグナルは組み込みの再生のようには絞られないので、置き換えるときは同じ規則を自分で当てます。例では、逆向きの区間を `is_playing_forward()` で飛ばしています。シグナルはシークで移った先のフレームも報告しますが、組み込みの再生はそのフレームを鳴らしません。シークしたのはスクリプト自身なので、そのフレームはスクリプトの側で飛ばせます。
+
 ```gdscript
 func _ready() -> void:
     ss_player.set_play_audio(false)          # 自前で鳴らす
     ss_player.audio.connect(_on_audio)
 
 func _on_audio(payload: Dictionary) -> void:
+    if not ss_player.is_playing_forward():
+        return                               # 組み込みの再生は逆向きでは鳴らさない
     var ssab: SSABResource = ss_player.get_ssab_resource()
     var stream := ssab.get_sound_stream(payload["sound_list_name_hash"], payload["sound_name_hash"])
     if stream == null:

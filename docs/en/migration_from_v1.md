@@ -21,7 +21,7 @@ When migrating from v1.x to the current version, please note the following major
   - `get_fps()` → `get_frame_rate()`
   - `set_anime_pack()` / `get_anime_pack()` → Removed (Anime packs are now bundled within each `.ssab` file)
   - `set_play()` / `get_play()` → Removed (Use `play()`, `stop()`, and `is_playing()` instead)
-  - `pause(bool)` → `pause()` (No longer takes arguments)
+  - `pause(true)` → `pause()`, and `pause(false)` → `resume()`. `play()` starts over from the section start rather than resuming, and `is_playing()` stays `true` while paused: `is_pausing()` tells the two apart
   - `set_texture_interpolate()` / `get_texture_interpolate()` → Removed (Use Godot 4's native `Texture Filter` property on the CanvasItem instead)
 - **Signals**: `animation_finished` and `animation_changed` keep their names. The others have changed:
   - `user_data(flag, int_value, rect_value, point_value, string_value)` → `user_data(payload: Dictionary)`

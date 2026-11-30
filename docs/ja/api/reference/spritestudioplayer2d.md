@@ -306,6 +306,8 @@ The SpriteStudio animation resource (`.ssab`) to play.
 
 Name of the animation to play, chosen from the animations contained in [`ssab`](#ssab).
 
+Selecting a different animation stops playback at its start, even while another one plays: call [`play()`](#play) after it. Selecting the animation already selected changes nothing.
+
 ### autoplay
 
 [bool](https://docs.godotengine.org/en/4.7/classes/class_bool.html) **autoplay** = `true`

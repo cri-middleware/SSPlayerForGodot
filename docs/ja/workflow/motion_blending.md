@@ -38,6 +38,8 @@ func _ready() -> void:
     player.play()
 ```
 
+以下の例は、このスクリプトが宣言した `player` を使います。例の中の `_ready()` は、上の `_ready()` の代わりです。
+
 アニメーションを載せる呼び出しは、必要に応じてそのトラックを作ります（track 3 を設定すると、track 1・2 も空のまま作られます）。`set_track_alpha()`・`set_track_blend()`・`fade_track()`・`cancel_track_fade()` はトラックを作りません。まだ無いトラックには `false` を返すので、上の例のように先にアニメーションを載せてください。`fade_track()` は `duration` が 0 以下のときも `false` を返します。`alpha` は 0〜1 に制限しません。1 を超えると外挿になります。
 
 ### 加算のトラック
@@ -45,12 +47,17 @@ func _ready() -> void:
 `TRACK_BLEND_ADDITIVE` のトラックは、自分の姿勢へ近づける代わりに **セットアップポーズからの差分** を足すため、下のアニメーションが残り続けます。値で動かす軸に向いています。軸のアニメーションは中央のフレームがセットアップポーズになるように作り、フレームを直接動かします。
 
 ```gdscript
-player.set_track_animation(1, "lean")
-player.set_track_blend(1, SpriteStudioPlayer2D.TRACK_BLEND_ADDITIVE)
-player.set_track_speed(1, 0.0)                # 時計ではなく手で動かす
+var yaw := 0.0                                # -1 〜 1。ゲーム側で設定する
+
+func _ready() -> void:
+    player.set_animation("idle")
+    player.set_track_animation(1, "lean")
+    player.set_track_blend(1, SpriteStudioPlayer2D.TRACK_BLEND_ADDITIVE)
+    player.set_track_speed(1, 0.0)            # 時計ではなく手で動かす
+    player.play()
 
 func _process(_delta: float) -> void:
-    player.set_track_frame(1, 30.0 + yaw * 30.0)
+    player.set_track_frame(1, 30.0 + yaw * 30.0)   # 0〜60 フレーム、30 がセットアップポーズ
 ```
 
 ## クロスフェードで切り替える
@@ -94,9 +101,15 @@ player.fade_track(0, 0.0, 0.2)                # あるいは 0.2 秒かけてセ
 比率で混ぜる場合（キャラクターの速さで歩きと走りを混ぜるなど）は、同じトラックに両方を載せて weight を設定します。
 
 ```gdscript
-player.set_animation("walk")
-var walk: int = player.get_track_main_source(0)
-var run: int = player.add_track_source(0, "run", 0.0)
+var speed_ratio := 0.0                        # 0（歩き）〜 1（走り）。ゲーム側で設定する
+var walk: int
+var run: int
+
+func _ready() -> void:
+    player.set_animation("walk")
+    player.play()
+    walk = player.get_track_main_source(0)
+    run = player.add_track_source(0, "run", 0.0)
 
 func _process(_delta: float) -> void:
     player.set_source_weight(walk, 1.0 - speed_ratio)
@@ -149,8 +162,9 @@ player.set_track_playback_direction(1,
 一方 **ループ回数** はアニメーションのものです。トラックに載せたアニメーションは無限にループするので、回数は載せた後で設定してください。回数を再生し終えたトラックは最後のフレームで止まり、フェードするか空にするまで混ざり続けます。
 
 ```gdscript
-player.set_track_animation(2, "hit_react")
-player.set_track_loop_count(2, 1)              # 1 回再生して最後のフレームで止まる
+func react_to_hit() -> void:
+    player.set_track_animation(2, "hit_react")
+    player.set_track_loop_count(2, 1)          # 1 回再生して最後のフレームで止まる
 
 func _process(_delta: float) -> void:
     if player.is_track_finished(2):

@@ -43,7 +43,10 @@ Here is how to apply the generated library to your scene.
 
 You will now see a list of all animations created in SpriteStudio directly in the AnimationPlayer dropdown!
 
-While the `AnimationPlayer` drives the playhead, each frame it lands on fires that frame's `user_data`, `signal_emitted` and `audio` once. The frames it steps over fire nothing, and a landing frame's audio keys are not sounded.
+While the `AnimationPlayer` drives the playhead, each frame it lands on fires that frame's `user_data`, `signal_emitted` and `audio` once, and the frames it steps over fire nothing.
+
+> [!IMPORTANT]
+> **The built-in sound does not play while an `AnimationPlayer` drives the playhead.** Every frame it sets is a seek, and a seek sounds nothing. Play the sound from an **Audio Playback Track** on the same timeline, or from the `audio` signal.
 
 ---
 
