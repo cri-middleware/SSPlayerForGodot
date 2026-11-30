@@ -9,7 +9,7 @@ The methods are listed in [API by Task](../api/index.md#motion-blending). This p
 Track 0 is the animation `set_animation()` selects. Tracks above it are laid over it in order, each on top of the pose the tracks below produced:
 
 ```
-result = setup pose (the bare pose the animation's .ssae defines)
+result = setup pose (the parts' resting pose, as the animation pack defines it)
 track 0  ->  laid on   (the main animation: set_animation)
 track 1  ->  laid on   (an overlay)
 track 2  ->  laid on   (another one)
@@ -21,6 +21,8 @@ Two numbers adjust a stack, and **which one you reach for matters**:
 |---|---|---|
 | **alpha** (`set_track_alpha`) | How much of the track lays over what is below. **This is the strength control.** | track |
 | **weight** (`set_source_weight`) | The proportions between several animations sharing **one** track | source |
+
+A **source** is one animation on a track. A track carries one unless you add more, as in [Mixing animations on one track](#mixing-animations-on-one-track).
 
 A track only acts on what its animation keys. An overlay that keys only the head leaves the legs alone, with no mask to set up — so **an overlay reaches exactly as far as it was animated**.
 

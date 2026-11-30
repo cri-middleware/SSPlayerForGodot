@@ -219,7 +219,7 @@ Per-part runtime overrides let a script say "make this part this color / this ce
 
 func _ready():
     # Tint a part red (multiply). Applies to normal (image) parts.
-    ss_player.set_part_color_override("body", Color.RED, 1)  # 1 = Mul
+    ss_player.set_part_color_override("body", Color.RED, SpriteStudioPlayer2D.COLOR_BLEND_MUL)
 
     # Or give each of the four corners its own color, for a gradient.
     ss_player.set_part_color_override_corners(

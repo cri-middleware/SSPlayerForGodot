@@ -21,6 +21,30 @@ func _ready() -> void:
 - **ループ。** `loop_count` の既定値は `-1` なので、止めるまでループします。1 回だけ再生するには、`play()` の前に `set_loop_count(1)` を呼びます。
 - **切り替え。** `set_animation()` で別のアニメーションを選ぶと、ほかのアニメーションを再生中でも、新しいアニメーションの先頭で止まります。続けて `play()` を呼んでください。`play()` の引数は開始フレームで、アニメーション名ではありません。
 
+## インスペクターの名前・プロパティ・メソッド
+
+インスペクターの設定は、どれもプロパティです。ガイドではそのセッターを呼んでいますが、どちらも同じ働きをします。`player.loop_count = 1` は `player.set_loop_count(1)` と同じです。
+
+| インスペクター | プロパティ | メソッド |
+| --- | --- | --- |
+| Ssab | `ssab` | `set_ssab_resource()`、`get_ssab_resource()` |
+| Current Animation | `current_animation` | `set_animation()`、`get_current_animation()` |
+| Autoplay | `autoplay` | `set_autoplay()`、`is_autoplay()` |
+| Loop Count | `loop_count` | `set_loop_count()`、`get_loop_count()` |
+| Speed Scale | `speed_scale` | `set_speed_scale()`、`get_speed_scale()` |
+
+すべてのプロパティとそのセッター・ゲッターは、[クラスリファレンス](../api/reference/spritestudioplayer2d.md#properties)（英語）にあります。フレームレートと、再生の向き・スタイルはスクリプトからだけ設定でき、シーンには保存されません。
+
+```gdscript
+player.set_frame_rate(30)
+player.set_playback_direction(
+        SpriteStudioPlayer2D.PLAYBACK_DIRECTION_BACKWARD,
+        SpriteStudioPlayer2D.PLAYBACK_STYLE_NORMAL)
+```
+
+- **定数** はクラスのものです。`SpriteStudioPlayer2D` を継承していないスクリプトからは、上のようにクラス名を付けて書きます。
+- **逆再生** は `set_playback_direction()` で行います。負の `speed_scale` ではありません。`0` より小さい速度は `0` として保存され、再生ヘッドが止まります。
+
 ## スクリプトでノードを追加する
 
 スクリプトで作ったノードにも、同じ呼び出しが使えます。
@@ -58,7 +82,7 @@ func _process(_delta: float) -> void:
 > [!NOTE]
 > **アニメーション切り替えで残るもの。** 設定したものはすべて残ります。`Loop Count` / `Speed Scale` / `Frame Skip Enabled` / `Sub Frame Enabled`、`frame_rate` の上書き、再生**方向とスタイル** はいずれも `set_animation()` を跨いで保持されます。リセットされるのは **再生区間** だけで、新しいクリップ自身の範囲に戻ります。
 >
-> 方向・スタイル・`frame_rate` はスクリプトから設定し（`player.playback_direction` / `player.frame_rate`）、シーンには保存されません。
+> 方向・スタイル・フレームレートはスクリプトから設定し、シーンには保存されません（[インスペクターの名前・プロパティ・メソッド](#インスペクターの名前プロパティメソッド)）。
 
 ## 再生し終わったら処理をする
 

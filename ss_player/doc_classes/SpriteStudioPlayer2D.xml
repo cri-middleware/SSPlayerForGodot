@@ -721,6 +721,7 @@
 		</member>
 		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
 			Playback speed multiplier. [code]1.0[/code] is normal speed.
+			A value below [code]0[/code] is stored as [code]0[/code], which stops the playhead rather than reversing it. To play backward, use [method set_playback_direction].
 		</member>
 		<member name="loop_count" type="int" setter="set_loop_count" getter="get_loop_count" default="-1">
 			How many times to play the animation. [code]n[/code] plays [code]n[/code] cycles and stops, so [code]1[/code] plays it once; [code]-1[/code] loops forever, and [code]0[/code] is an alias for that rather than "no cycles" - the runtime normalizes everything at or below zero to [code]-1[/code].

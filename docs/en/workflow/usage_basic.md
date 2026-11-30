@@ -33,6 +33,9 @@ If you want to place the node in a specific location within an existing node hie
 2. Select the added node and open the Inspector.
 3. Drag and drop the `.ssab` file from the FileSystem dock into the **`Ssab`** property box in the Inspector to attach it.
 
+> [!NOTE]
+> Clicking the artwork in the 2D viewport does not select the node: select it in the Scene dock, or click near its origin. A Material set on the node has no effect either. Both are in [Differences from Other 2D Nodes](../limitations.md#differences-from-other-2d-nodes).
+
 ---
 
 ## Inspector Settings and Preview

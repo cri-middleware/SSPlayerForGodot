@@ -38,7 +38,7 @@ When working in Godot and feeling the need to tweak an animation, you don't have
 
 This action automatically launches SpriteStudio and opens the underlying `.sspj` file, allowing you to start editing immediately.
 
-An `.ssab` that is not in a scene opens the same way: double-click it in the FileSystem dock and the Inspector shows the same buttons. The menu you get by right-clicking an `.ssab` has "Open SSPJ" too.
+An `.ssab` that is not in a scene opens the same way: double-click it in the FileSystem dock and the Inspector shows the same buttons. The third of them, **Gen AnimLib**, builds an animation library for [AnimationPlayer Integration](animation_player.md). The menu you get by right-clicking an `.ssab` has "Open SSPJ" too.
 
 > [!NOTE]
 > ![Opening SSPJ from the Inspector](../assets/5-open_sspj_from_inspector.png)

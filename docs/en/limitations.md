@@ -7,6 +7,7 @@ Constraints and platform-specific caveats to be aware of when shipping with the 
 > [!WARNING]
 > - **Text parts** — not drawn.
 > - **9-slice parts** — not drawn; the part renders as nothing rather than as a stretched cell.
+> - **Sequences (`.ssqb`)** — not played. The resource loads, but no node plays it; chain animations on `animation_finished` instead ([Choosing Between SSAB and SSQB](workflow/tips.md#choosing-between-ssab-and-ssqb)).
 
 Text and 9-slice parts still occupy their place in the draw order, so an animation that uses them plays with those parts missing rather than failing. If you ship one, replace it with an ordinary part at authoring time.
 

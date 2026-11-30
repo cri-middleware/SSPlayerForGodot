@@ -21,6 +21,30 @@ func _ready() -> void:
 - **Looping.** It loops until it is stopped, since `loop_count` is `-1` by default. Call `set_loop_count(1)` before `play()` to play it once.
 - **Switching animations.** `set_animation()` to a different animation stops playback at its start, even while another one plays, so call `play()` after it. `play()` takes the frame to start from, not an animation name.
 
+## Inspector Names, Properties and Methods
+
+Every setting in the Inspector is a property, and the guides call its setter. Either does the same: `player.loop_count = 1` is `player.set_loop_count(1)`.
+
+| Inspector | Property | Methods |
+| --- | --- | --- |
+| Ssab | `ssab` | `set_ssab_resource()`, `get_ssab_resource()` |
+| Current Animation | `current_animation` | `set_animation()`, `get_current_animation()` |
+| Autoplay | `autoplay` | `set_autoplay()`, `is_autoplay()` |
+| Loop Count | `loop_count` | `set_loop_count()`, `get_loop_count()` |
+| Speed Scale | `speed_scale` | `set_speed_scale()`, `get_speed_scale()` |
+
+Every property, with its setter and getter, is in the [class reference](../api/reference/spritestudioplayer2d.md#properties). The frame rate and the playback direction and style are set from a script only, and the scene does not save them:
+
+```gdscript
+player.set_frame_rate(30)
+player.set_playback_direction(
+        SpriteStudioPlayer2D.PLAYBACK_DIRECTION_BACKWARD,
+        SpriteStudioPlayer2D.PLAYBACK_STYLE_NORMAL)
+```
+
+- **Constants** belong to the class. Outside a script that extends `SpriteStudioPlayer2D`, write them with the class name, as above.
+- **Playing backward** is `set_playback_direction()`, not a negative `speed_scale`: a speed below `0` is stored as `0`, and the playhead stops.
+
 ## Adding the Node from a Script
 
 A node a script creates takes the same calls:
@@ -58,7 +82,7 @@ func _process(_delta: float) -> void:
 > [!NOTE]
 > **What an animation change keeps.** Everything you set: `Loop Count`, `Speed Scale`, `Frame Skip Enabled`, `Sub Frame Enabled`, a `frame_rate` override, and the playback **direction and style** all survive `set_animation()`. Only the **playback section** resets, to the new clip's own range.
 >
-> The direction, style and `frame_rate` are set from a script (`player.playback_direction`, `player.frame_rate`) and are not saved with the scene.
+> The direction, style and frame rate are set from a script and are not saved with the scene ([Inspector Names, Properties and Methods](#inspector-names-properties-and-methods)).
 
 ## Doing Something When It Ends
 

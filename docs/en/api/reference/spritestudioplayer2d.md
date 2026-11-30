@@ -391,6 +391,8 @@ Where the playhead is, in frames. Fractional: sub-frame interpolation puts it be
 
 Playback speed multiplier. `1.0` is normal speed.
 
+A value below `0` is stored as `0`, which stops the playhead rather than reversing it. To play backward, use [`set_playback_direction()`](#set_playback_direction).
+
 ### loop\_count
 
 [int](https://docs.godotengine.org/en/4.7/classes/class_int.html) **loop\_count** = `-1`

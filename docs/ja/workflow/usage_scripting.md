@@ -219,7 +219,7 @@ Godot の `Transform2D` は 2×3 のアフィン変換をそのまま保持で�
 
 func _ready():
     # パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
-    ss_player.set_part_color_override("body", Color.RED, 1)  # 1 = Mul
+    ss_player.set_part_color_override("body", Color.RED, SpriteStudioPlayer2D.COLOR_BLEND_MUL)
 
     # 4 頂点それぞれに色を指定してグラデーションにすることもできます。
     ss_player.set_part_color_override_corners(

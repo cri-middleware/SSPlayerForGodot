@@ -19,10 +19,10 @@ If you are handed a `.sspj` and asked to take it from there in Godot, the first 
 
 | What you did in SpriteStudio | Output that changes | When shipping |
 |---|---|---|
-| Repainted the artwork only (cells untouched) | The `.png` alone | Shipping the pack that holds the images is enough |
+| Repainted the artwork only (cells untouched) | The `.png` alone | Shipping the `.pck` that holds the images is enough |
 | Added, moved or resized cells, or changed the image size (the `.ssce` changed) | The `.png` **and** the `.ssab` | **Ship both together.** Shipping one alone makes the artwork shift |
-| Edited an animation (`.ssae`) | The corresponding `.ssab` | The pack containing that `.ssab` |
-| Added an anime pack | One more `.ssab` | Make sure the new file is included in a pack |
+| Edited an animation (`.ssae`) | The corresponding `.ssab` | The `.pck` containing that `.ssab` |
+| Added an animation pack | One more `.ssab` | Make sure a `.pck` includes the new file |
 | Edited a sequence (`.ssqe`) | The `.ssqb` | No effect in the game: sequence playback is not supported |
 
 ---
@@ -33,7 +33,7 @@ Converting one `.sspj` creates a `<sspj name>/` folder under the output folder (
 
 ```text
 res://ssab_generated/overall/
-├── Basic.ssab                  ← one per anime pack
+├── Basic.ssab                  ← one per animation pack
 ├── Effect.ssab
 ├── Instance.ssab
 ├── …
@@ -50,7 +50,7 @@ res://ssab_generated/overall/
 
 | File | Produced from | Godot representation | What it holds |
 |---|---|---|---|
-| `<anime pack>.ssab` | One file per `.ssae` | `SSABResource` | Animations (keyframes), part structure, **the cell map (the source rectangle, pivot and original image size on the atlas)**, effect definitions, user data / signals, referenced texture names, sound references |
+| `<animation pack>.ssab` | One file per `.ssae` | `SSABResource` | Animations (keyframes), part structure, **the cell map (the source rectangle, pivot and original image size on the atlas)**, effect definitions, user data / signals, referenced texture names, sound references |
 | `<sequence pack>.ssqb` | One file per `.ssqe` | `SSQBResource` | The animation playback order (sequence). Playback is not supported; chain animations on `animation_finished` instead ([Choosing Between SSAB and SSQB](tips.md#choosing-between-ssab-and-ssqb)) |
 | `<texture>.png` and so on | The images referenced by the `.sspj` | `Texture2D` (Godot writes an `.import` and converts to `.ctex`) | The artwork itself (the atlas image) |
 | `sound/<audio file>` | The sounds referenced by the `.sspj` | `AudioStream` | The audio played by sound parts ([Audio Playback](audio.md)) |
@@ -89,7 +89,7 @@ graph LR
 ```
 
 - **The thick edge is the only resource reference.** All a scene holds is a reference to the `.ssab`; everything beyond it is **resolved by path at runtime**, building a `res://` path against the `.ssab`'s own directory and handing it to `ResourceLoader`.
-- Four things are resolved that way: the **cell map atlases**, the **replacement textures for texture change (TCHG)**, the **audio under `sound/`**, and the **`.ssab` that an Instance part plays** — looked up as `<anime pack>.ssab` in the **same folder**.
+- Four things are resolved that way: the **cell map atlases**, the **replacement textures for texture change (TCHG)**, the **audio under `sound/`**, and the **`.ssab` that an Instance part plays** — looked up as `<animation pack>.ssab` in the **same folder**.
 - Image paths may contain a subfolder (`font/RoundedMPlus_0.png` in the example above). Move them with their position relative to the `.ssab` intact. One copy at the expected `res://` path is seen by everyone referencing it.
 
 > [!NOTE]
@@ -123,7 +123,7 @@ graph LR
 | `.ssab` / `.ssqb` / images / audio | **Overwritten.** The files are rewritten rather than deleted, so an image's `.import` (import settings and UID) survives |
 | Hitting an output folder owned by a different `.sspj` | A confirmation dialog (*Output name collision*) appears before overwriting. Reconverting the same `.sspj` never shows it |
 | Two `.sspj` in **one** import whose file names match | Their output folder is the same, so only the first is converted. The rest are listed when the import ends — rename one, or import them into separate output folders |
-| Images and anime packs removed from the `.sspj` | **Stale files remain** in the output folder, and they still load — a scene pointing at a deleted anime pack keeps playing the old `.ssab` instead of reporting a missing resource, and both it and the orphaned images still ship with the project. Delete them by hand |
+| Images and animation packs removed from the `.sspj` | **Stale files remain** in the output folder, and they still load — a scene pointing at a deleted animation pack keeps playing the old `.ssab` instead of reporting a missing resource, and both it and the orphaned images still ship with the project. Delete them by hand |
 
 ---
 

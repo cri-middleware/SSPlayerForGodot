@@ -160,7 +160,7 @@ out=$(godot --path . --quit-after 600 --script res://snapshot.gd 2>&1); echo "$o
 echo "$out" | grep -q '^SNAPSHOT PASS$' && ! echo "$out" | grep -qE '^(SCRIPT ERROR|ERROR|WARNING):'
 ```
 
-The image is `snapshot.png` in the project folder, `1152 x 648` — the size the viewport has when a script runs this way. Open it to see the frame. The pixel count is a coarse check that *something* drew: a wrong animation name gives `0`. It does not compare against a reference image, so whether the frame looks right is for whoever reads the PNG.
+The image is `snapshot.png` in the project folder, `1152 x 648`, the window size of a project that sets none; a project that sets another size gets that size, and may need the position above moved. Open it to see the frame. The pixel count is a coarse check that *something* drew: a wrong animation name, or a character placed off screen, gives `0`. It does not compare against a reference image, so whether the frame looks right is for whoever reads the PNG.
 
 ---
 

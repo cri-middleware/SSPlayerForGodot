@@ -10,7 +10,7 @@ This enables you to visually perform tasks such as **synchronizing attack hitbox
 
 To control `SpriteStudioPlayer2D` with an `AnimationPlayer`, you must first convert all animations (e.g., walk, attack) contained in the target `.ssab` file into an `AnimationLibrary` (`_anims.res`) that Godot can read.
 
-1. In the Godot editor, select the `.ssab` file from the FileSystem dock.
+1. In the Godot editor, double-click the `.ssab` in the FileSystem dock, or select a `SpriteStudioPlayer2D` that uses it, so that the Inspector shows its buttons.
 2. Click the **"Gen AnimLib"** button at the top of the Inspector, next to **Reconvert**.
 3. Upon success, a file named `[original_filename]_anims.res` will be generated in the same directory.
 

@@ -19,7 +19,7 @@ v1.x から本バージョンへ移行する場合は、以下の大きな変更
   - `set_frame()` / `get_frame()` → `set_frame_no()` / `get_frame_no()`
   - `get_loop()` → `get_loop_count()`
   - `get_fps()` → `get_frame_rate()`
-  - `set_anime_pack()` / `get_anime_pack()` → 廃止（アニメパックは `.ssab` ごとに含まれるため不要）
+  - `set_anime_pack()` / `get_anime_pack()` → 廃止（`.ssab` 1 つがアニメパック 1 つです。別のパックのアニメーションを使うには、そのパックの `.ssab` を `set_ssab_resource()` で割り当てます）
   - `set_play()` / `get_play()` → 廃止（代わりに `play()`, `stop()`, `is_playing()` 等を利用してください）
   - `pause(true)` → `pause()`、`pause(false)` → `resume()`。`play()` は再開ではなく区間の先頭から再生し直し、`is_playing()` は一時停止中も `true` のままです。両者は `is_pausing()` で見分けます
   - `set_texture_interpolate()` / `get_texture_interpolate()` → 廃止（Godot 4 標準の `Texture Filter` (CanvasItem プロパティ) を利用してください）
@@ -27,5 +27,5 @@ v1.x から本バージョンへ移行する場合は、以下の大きな変更
   - `user_data(flag, int_value, rect_value, point_value, string_value)` → `user_data(payload: Dictionary)`
   - `signal(command, value)` → `signal_emitted(command, value, info)`（`signal` は GDScript の予約語のため）
   - `frame_changed(frame)` → `frame_updated(frame_no: float)`
-  - `anime_pack_changed` → 廃止（アニメパックは `.ssab` ごとに含まれるため不要）
+  - `anime_pack_changed` → 廃止（`.ssab` 1 つがアニメパック 1 つなので不要）
   - 詳細は [用途別の API 索引](api/index.md) をご確認ください。
