@@ -41,17 +41,25 @@ All three timeline events (`user_data`, `signal_emitted`, `audio`) carry the sam
 `signal_emitted` passes the signal's name (`command_id`) as `command`, and its parameters as `value`: a `Dictionary` keyed by parameter id, each value a `bool`, `int`, `float`, `String` and so on. Its `info` holds the four origin keys, typed as in the table above. The `audio` payload is in [Audio Playback](audio.md#observing-audio-events).
 
 ### Example: Sequential Animation Playback
-Here is an example where an "idle" animation automatically plays after an "attack" animation finishes.
+An attack plays once and the idle loop follows it, with the Ringo sample's `attack1` and `wait1`. The examples on this page call the node `ss_player`.
 
 ```gdscript
+@onready var ss_player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
+
 func _ready():
     # You can also connect via the editor UI (Node tab), but to do it via code:
     ss_player.animation_finished.connect(_on_animation_finished)
 
+func attack():
+    ss_player.set_loop_count(1)  # animation_finished comes only after the last loop
+    ss_player.set_animation("attack1")
+    ss_player.play()
+
 func _on_animation_finished(anim_name: String):
-    if anim_name == "attack":
-        # Return to idle state after the attack
-        ss_player.set_animation("idle")
+    if anim_name == "attack1":
+        # Back to the idle loop; the loop count stays across set_animation()
+        ss_player.set_loop_count(-1)
+        ss_player.set_animation("wait1")
         ss_player.play()
 ```
 

@@ -41,17 +41,25 @@ Godot ユーザーにとって最も強力な機能の一つが「シグナル (
 `signal_emitted` は、シグナル名（`command_id`）を `command` に、パラメータを `value` に入れて渡します。`value` はパラメータ ID をキーにした `Dictionary` で、各値は `bool`・`int`・`float`・`String` などです。`info` には発生元の 4 キーが、上の表と同じ型で入ります。`audio` の payload は [サウンド再生](audio.md#サウンドイベントを観測する) にあります。
 
 ### 実装例: アニメーションの連続再生
-「攻撃」アニメーションが終了したら、自動的に「待機」アニメーションへ遷移させる実装例です。
+攻撃を 1 回再生し、終わったら待機のループに戻る実装例です。サンプルの Ringo の `attack1` と `wait1` を使います。このページの例では、ノードを `ss_player` と呼びます。
 
 ```gdscript
+@onready var ss_player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
+
 func _ready():
     # エディタのUI（ノードタブ）から接続することも可能ですが、コードで接続する場合は以下のように書きます。
     ss_player.animation_finished.connect(_on_animation_finished)
 
+func attack():
+    ss_player.set_loop_count(1)  # animation_finished は最後のループのあとにしか来ない
+    ss_player.set_animation("attack1")
+    ss_player.play()
+
 func _on_animation_finished(anim_name: String):
-    if anim_name == "attack":
-        # 攻撃が終わったら待機状態に戻る
-        ss_player.set_animation("idle")
+    if anim_name == "attack1":
+        # 待機のループに戻る。ループ回数は set_animation() を跨いで残る
+        ss_player.set_loop_count(-1)
+        ss_player.set_animation("wait1")
         ss_player.play()
 ```
 

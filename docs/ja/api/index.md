@@ -82,7 +82,7 @@
 | 1 つのトラックで複数のアニメーションを混ぜる | [`add_track_source()`](reference/spritestudioplayer2d.md#add_track_source)、[`set_source_weight()`](reference/spritestudioplayer2d.md#set_source_weight)、[`get_track_main_source()`](reference/spritestudioplayer2d.md#get_track_main_source) |
 | トラックごとに速さ・フレームレート・向き・ループ回数を決める | [`set_track_speed()`](reference/spritestudioplayer2d.md#set_track_speed)、[`set_track_frame_rate()`](reference/spritestudioplayer2d.md#set_track_frame_rate)、[`set_track_playback_direction()`](reference/spritestudioplayer2d.md#set_track_playback_direction)、[`set_track_loop_count()`](reference/spritestudioplayer2d.md#set_track_loop_count) |
 | トラックやソースのフレームを移す | [`set_track_frame()`](reference/spritestudioplayer2d.md#set_track_frame)、[`set_source_frame()`](reference/spritestudioplayer2d.md#set_source_frame) |
-| どの層がイベントを出すか決める | [`set_source_event_threshold()`](reference/spritestudioplayer2d.md#set_source_event_threshold)、[`set_track_outgoing_event_threshold()`](reference/spritestudioplayer2d.md#set_track_outgoing_event_threshold) |
+| どのトラック・ソースがイベントを出すか決める | [`set_source_event_threshold()`](reference/spritestudioplayer2d.md#set_source_event_threshold)、[`set_track_outgoing_event_threshold()`](reference/spritestudioplayer2d.md#set_track_outgoing_event_threshold) |
 | トラックの様子を調べる、空にする | [`get_track_count()`](reference/spritestudioplayer2d.md#get_track_count)、[`is_track_finished()`](reference/spritestudioplayer2d.md#is_track_finished)、[`track_just_looped()`](reference/spritestudioplayer2d.md#track_just_looped)、[`clear_track()`](reference/spritestudioplayer2d.md#clear_track) |
 
 ガイド: [モーションブレンド](../workflow/motion_blending.md)
