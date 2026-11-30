@@ -4,6 +4,8 @@ This page explains the basic workflow for placing and playing SpriteStudio anima
 
 > [!NOTE]
 > Import first: [Asset Import and Editor Integration](usage_asset_pipeline.md) turns your `.sspj` into the `.ssab` this page places.
+>
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ## Fastest Setup: Auto Node Creation via Drag & Drop
 
@@ -30,6 +32,9 @@ If you want to place the node in a specific location within an existing node hie
 1. Add a `SpriteStudioPlayer2D` node to your scene tree using the "+" button in the Scene dock.
 2. Select the added node and open the Inspector.
 3. Drag and drop the `.ssab` file from the FileSystem dock into the **`Ssab`** property box in the Inspector to attach it.
+
+> [!NOTE]
+> Clicking the artwork in the 2D viewport does not select the node: select it in the Scene dock, or click near its origin. A Material set on the node has no effect either. Both are in [Differences from Other 2D Nodes](../limitations.md#differences-from-other-2d-nodes).
 
 ---
 
@@ -70,7 +75,7 @@ Once the node is selected, you can adjust various settings from Godot's Inspecto
 | `Speed Scale`              | float    | Playback speed multiplier (Default: 1.0)                            |
 | `Loop Count`               | int      | Number of loops (`-1` for infinite loop)                            |
 
-The rest of the Inspector's properties are described in the [SpriteStudioPlayer2D reference](../api/player.md).
+The rest of the Inspector's properties are described in the [SpriteStudioPlayer2D class reference](../api/reference/spritestudioplayer2d.md#properties).
 
 ---
 

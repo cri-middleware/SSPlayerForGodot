@@ -16,6 +16,7 @@
 - **ワークフロー**
     - [アセットのインポートとエディタ連携](workflow/usage_asset_pipeline.md)
     - [基本的な使い方](workflow/usage_basic.md)
+    - [スクリプトから再生する](workflow/script_playback.md)
     - [スクリプト制御とイベント](workflow/usage_scripting.md)
     - [モーションブレンド](workflow/motion_blending.md)
     - [UI ボタン](workflow/ui_buttons.md)
@@ -28,8 +29,8 @@
     - [コマンドラインで再生を検証する](workflow/verify_playback.md)（ヘッドレスでの確認と PNG スナップショット。CI やコーディングアシスタント向け）
     - [パフォーマンスチューニングと高度な設定](workflow/tips.md)
 - **API リファレンス**
-    - [SpriteStudioPlayer2D](api/player.md)
-    - [リソース管理クラス](api/resource.md)
+    - [用途別の API 索引](api/index.md)
+    - クラスリファレンス（英語）: [`SpriteStudioPlayer2D`](api/reference/spritestudioplayer2d.md)、[`SpriteStudioButton`](api/reference/spritestudiobutton.md)、[`SpriteStudioPartAttachment2D`](api/reference/spritestudiopartattachment2d.md)、[`SpriteStudioAudioBackend`](api/reference/spritestudioaudiobackend.md)、[`SSABResource`](api/reference/ssabresource.md)、[`SSQBResource`](api/reference/ssqbresource.md)
 - [トラブルシューティング](troubleshooting.md)
 - [制約と適用範囲](limitations.md)
 - [v1.x からのマイグレーション](migration_from_v1.md)
@@ -55,6 +56,6 @@
 
 ## 関連リポジトリ
 
-- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と公式 Player のドキュメントポータル。
+- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と公式 Player のドキュメントポータル。SpriteStudio の用語は [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) にあります。
 - [SpriteStudio-SDK](https://github.com/cri-middleware/SpriteStudio-SDK) — `libssruntime` / `libssconverter` を提供する SDK 本体。
 - [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) — Player を介さず `.sspj` を変換するデスクトップ GUI。

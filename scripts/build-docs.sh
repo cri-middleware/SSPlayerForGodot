@@ -14,6 +14,10 @@
 #   2. --strict, always. mkdocs.base.yml sets strict: true as well; the flag is
 #      spelled out here so the build stays strict if the config ever loses it.
 #
+# Before either build, scripts/build-class-reference.py rewrites the class
+# reference pages (docs/<locale>/api/reference/) from ss_player/doc_classes, so
+# an edit to the XML shows on the site and leaves the pages to commit with it.
+#
 # The -docs suffix keeps this apart from the scripts that build the code itself;
 # the whole SpriteStudio family spells the documentation pair the same way.
 #
@@ -124,6 +128,20 @@ fi
 cd "$ROOT_DIR"
 
 # --- build ----------------------------------------------------------------
+PYTHON=""
+for candidate in "$VENV_BIN/python" "$VENV_BIN/python.exe" python3 python; do
+  if command -v "$candidate" > /dev/null 2>&1; then
+    PYTHON="$candidate"
+    break
+  fi
+done
+if [ -z "$PYTHON" ]; then
+  echo "$APP: no Python to run scripts/build-class-reference.py" >&2
+  exit 1
+fi
+echo ">> build-class-reference.py -> docs/{en,ja}/api/reference/"
+"$PYTHON" scripts/build-class-reference.py
+
 if [ "$LOCALE" = "all" ] || [ "$LOCALE" = "en" ]; then
   echo ">> zensical build --strict (en) -> site/"
   "$ZENSICAL" build --strict

@@ -4,6 +4,8 @@
 
 > [!NOTE]
 > 先にインポートします。このページで置く `.ssab` は、[アセットのインポートとエディタ連携](usage_asset_pipeline.md) で `.sspj` から作ります。
+>
+> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
 
 ## 最速セットアップ: ドラッグ＆ドロップによるノード生成
 
@@ -30,6 +32,9 @@ Godot エディタの強力な機能を活かし、最短の手順でアニメ�
 1. シーンドックの「＋」ボタンなどから、`SpriteStudioPlayer2D` ノードをシーンツリーに追加します。
 2. 追加したノードを選択し、インスペクターを開きます。
 3. インスペクターの **`Ssab`** プロパティへ、ファイルシステムドックから `.ssab` ファイルをドラッグ＆ドロップしてアタッチします。
+
+> [!NOTE]
+> 2D ビューポートで絵をクリックしても、ノードは選択されません。シーンドックで選ぶか、原点の近くをクリックしてください。ノードに設定したマテリアルも効きません。どちらも [ほかの 2D ノードとの違い](../limitations.md#ほかの-2d-ノードとの違い) にあります。
 
 ---
 
@@ -68,7 +73,7 @@ Godot エディタの強力な機能を活かし、最短の手順でアニメ�
 | `Speed Scale`              | float  | 再生速度倍率 (既定: 1.0)                                            |
 | `Loop Count`               | int    | ループ回数 (`-1` で無限ループ)                                      |
 
-ほかのインスペクタープロパティは [SpriteStudioPlayer2D のリファレンス](../api/player.md) にあります。
+ほかのインスペクタープロパティは [SpriteStudioPlayer2D のクラスリファレンス](../api/reference/spritestudioplayer2d.md#properties)（英語）にあります。
 
 ---
 

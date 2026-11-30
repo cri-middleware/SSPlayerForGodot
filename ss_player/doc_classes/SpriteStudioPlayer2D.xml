@@ -29,7 +29,7 @@
 			<return type="void" />
 			<param index="0" name="start_frame" type="float" default="-1.0" />
 			<description>
-				Starts playback. [param start_frame] of [code]-1.0[/code] (the default) [b]rewinds to the start of the playback section[/b] - its end when [method set_playback_direction] is set to [constant PLAYBACK_DIRECTION_BACKWARD] - rather than continuing from where the playhead is. Pass [method get_frame_no] to play on from the current position.
+				Starts playback. [param start_frame] of [code]-1.0[/code] (the default) [b]rewinds to the start of the playback section[/b] - its end when [method set_playback_direction] is set to [constant PLAYBACK_DIRECTION_BACKWARD] - rather than continuing from where the playhead is. Pass [member frame_no] to play on from the current position.
 				This is a fresh start, not a resume: it re-arms the loop counter and clears the paused state. Resuming a pause is [method resume]'s job.
 			</description>
 		</method>
@@ -402,7 +402,7 @@
 			<param index="1" name="anim_name" type="String" />
 			<description>
 				Lays the animation [param anim_name] of [member ssab] on [param track], replacing what the track played. Tracks are created as needed: setting track 3 creates tracks 1 and 2 empty.
-				On track 0 it switches the current animation, as [method crossfade] does, and leaves the tracks above it in place; [method set_animation] to a different animation instead folds the stack back to track 0 alone, the overlays and every track's alpha, blend and sync included.
+				On track 0 it switches the current animation, as [method crossfade] does, and leaves the tracks above it in place; setting [member current_animation] to a different animation instead folds the stack back to track 0 alone, the overlays and every track's alpha, blend and sync included.
 				Like every track mutator, returns [code]false[/code] when no animation is set up, [param anim_name] is not in [member ssab], or the runtime refuses the call.
 			</description>
 		</method>
@@ -692,6 +692,7 @@
 		</member>
 		<member name="current_animation" type="String" setter="set_animation" getter="get_current_animation" default="&quot;&quot;">
 			Name of the animation to play, chosen from the animations contained in [member ssab].
+			Selecting a different animation stops playback at its start, even while another one plays: call [method play] after it. Selecting the animation already selected changes nothing.
 		</member>
 		<member name="autoplay" type="bool" setter="set_autoplay" getter="is_autoplay" default="true">
 			If [code]true[/code] (the default), the selected animation starts playing automatically when the scene runs. A node placed in a scene has no code calling [method play] for it, so it plays.
@@ -720,6 +721,7 @@
 		</member>
 		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
 			Playback speed multiplier. [code]1.0[/code] is normal speed.
+			A value below [code]0[/code] is stored as [code]0[/code], which stops the playhead rather than reversing it. To play backward, use [method set_playback_direction].
 		</member>
 		<member name="loop_count" type="int" setter="set_loop_count" getter="get_loop_count" default="-1">
 			How many times to play the animation. [code]n[/code] plays [code]n[/code] cycles and stops, so [code]1[/code] plays it once; [code]-1[/code] loops forever, and [code]0[/code] is an alias for that rather than "no cycles" - the runtime normalizes everything at or below zero to [code]-1[/code].
@@ -755,7 +757,7 @@
 			<param index="0" name="anim_name" type="String" />
 			<description>
 				Emitted when the current animation changes, with the name of the new one.
-				A host that called [method set_animation] already knows what it selected, so this exists for the routes that do not go through it: [member current_animation] is an exported property, so the inspector, an [AnimationPlayer] track or a tool script can mount a different clip without any of the node's own callers touching it.
+				A host that set [member current_animation] itself already knows what it selected, so this exists for the routes that do not go through it: the property is exported, so the inspector, an [AnimationPlayer] track or a tool script can mount a different clip without any of the node's own callers touching it.
 			</description>
 		</signal>
 		<signal name="animation_finished">

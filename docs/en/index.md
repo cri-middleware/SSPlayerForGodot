@@ -21,6 +21,7 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
 - **Workflow**
     - [Asset Import & Editor Integration](workflow/usage_asset_pipeline.md)
     - [Basic Usage](workflow/usage_basic.md)
+    - [Playing from a Script](workflow/script_playback.md)
     - [Scripting & Events](workflow/usage_scripting.md)
     - [Motion Blending](workflow/motion_blending.md)
     - [UI Buttons](workflow/ui_buttons.md)
@@ -33,8 +34,8 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
     - [Verifying Playback from the Command Line](workflow/verify_playback.md) (headless checks and a PNG snapshot, for CI and coding assistants)
     - [Performance Tuning and Advanced Settings](workflow/tips.md)
 - **API Reference**
-    - [SpriteStudioPlayer2D](api/player.md)
-    - [Resource Classes](api/resource.md)
+    - [API by Task](api/index.md)
+    - Class reference: [`SpriteStudioPlayer2D`](api/reference/spritestudioplayer2d.md), [`SpriteStudioButton`](api/reference/spritestudiobutton.md), [`SpriteStudioPartAttachment2D`](api/reference/spritestudiopartattachment2d.md), [`SpriteStudioAudioBackend`](api/reference/spritestudioaudiobackend.md), [`SSABResource`](api/reference/ssabresource.md), [`SSQBResource`](api/reference/ssqbresource.md)
 - [Troubleshooting](troubleshooting.md)
 - [Limitations & Scope](limitations.md)
 - [Migration from v1.x](migration_from_v1.md)
@@ -60,6 +61,6 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
 
 ## Related Repositories
 
-- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/) — the documentation portal for the SDK and its official players.
+- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/) — the documentation portal for the SDK and its official players, with a [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of SpriteStudio's terms.
 - [SpriteStudio-SDK](https://github.com/cri-middleware/SpriteStudio-SDK) — the SDK itself, providing `libssruntime` / `libssconverter`.
 - [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) — a standalone desktop GUI for converting `.sspj` without a player.

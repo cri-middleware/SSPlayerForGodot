@@ -1,46 +1,7 @@
 # 📝 スクリプト制御とイベント駆動
 
-Godot の GDScript を使って `SpriteStudioPlayer2D` を制御する方法を解説します。
+再生が始まったあとにスクリプトで行うことを解説します。シグナルでの反応、テクスチャの差し替え、パーツへの追従と上書きです。`.ssab` の読み込み、再生の開始と一時停止は [スクリプトから再生する](script_playback.md) にあります。
 Godot の設計思想（ノードとシグナル）に沿った直感的な API が提供されており、ゲームロジックへの組み込みが非常に容易です。
-
----
-
-## 直感的な再生制御
-
-インスペクターでの操作と同様に、スクリプトからもシンプルなメソッド呼び出しでアニメーションを制御できます。
-
-```gdscript
-extends Node2D
-
-@onready var ss_player = $SpriteStudioPlayer2D
-
-func _ready():
-    # アニメーション名を指定
-    ss_player.set_animation("attack")
-    # 再生開始
-    ss_player.play()
-
-func _process(delta):
-    # スペースキーで一時停止 / 再開
-    if Input.is_action_just_pressed("ui_accept"):
-        if ss_player.is_pausing():
-            ss_player.resume()
-        elif ss_player.is_playing():
-            ss_player.pause()
-        else:
-            # 停止済み。play() は区間の先頭から再生し直します。
-            ss_player.play()
-```
-
-> [!IMPORTANT]
-> 状態は 2 つではなく 3 つです。**`is_playing()` は一時停止中も `true` のまま**であり（一時停止は「保持」であって「停止」ではありません）、保持中かどうかを区別するのが `is_pausing()` です。初回の `play()` の前と `stop()` の後は、どちらも `false` になります。
->
-> **`play()` は「再開」ではありません。** 区間の先頭へ巻き戻し、ループ回数を再設定します。保持の解除は `resume()`、停止位置からの続きは `play(get_frame_no())` を使ってください。
-
-> [!NOTE]
-> **アニメーション切り替えで残るもの。** 設定したものはすべて残ります。`Loop Count` / `Speed Scale` / `Frame Skip Enabled` / `Sub Frame Enabled`、`frame_rate` の上書き、再生**方向とスタイル** はいずれも `set_animation()` を跨いで保持されます。リセットされるのは **再生区間** だけで、新しいクリップ自身の範囲に戻ります。
->
-> 方向・スタイル・`frame_rate` はスクリプトから設定し（`player.playback_direction` / `player.frame_rate`）、シーンには保存されません。
 
 ---
 
@@ -60,20 +21,48 @@ Godot ユーザーにとって最も強力な機能の一つが「シグナル (
 * `audio(payload)`               : オーディオキーに到達した時。観測用で、明示的に止めない限りプレーヤ側でも再生されます（[サウンド再生](audio.md) 参照）
 * `frame_updated(frame_no)`      : そのフレームのパーツ姿勢が確定した直後（[パーツトラッキング](#パーツトラッキング指定パーツへの追従) を参照）
 
+> [!NOTE]
+> **Autoplay** はノードの準備ができた時点で再生を始めます。親のスクリプトの `_ready()` より先なので、そこで接続したハンドラは最初の `animation_started` を受け取れません。受け取るには **Autoplay** をオフにし、接続してから `play()` を呼びます。
+
 タイムライン系の 3 イベント（`user_data` / `signal_emitted` / `audio`）は、いずれも同じ発生元フィールド（`part_index` / `part_name` / `frame_no` / `source`）を持ちます。そのため、どのパーツが発火したかを判定するために自前の対応表を持つ必要はありません。`user_data` と `audio` では payload に、`signal_emitted` では別引数の `info` に入ります。`value` のキーは作者が設定したパラメータ ID であり、固定キーを混ぜると衝突しうるためです。
 
+### payload のフィールド
+
+`user_data` の `payload` には、発生元を示す 4 つのキーが常に入ります。値の 4 キーは、作者が設定したものだけが入ります。未設定のキーは `0` で埋めずにキーごと省きます。`0` も作者が意図しうる値だからです。
+
+| キー | 型 | 内容 |
+| --- | --- | --- |
+| `part_index` | `int` | キーが置かれているパーツのインデックス |
+| `part_name` | `String` | そのパーツの名前 |
+| `frame_no` | `int` | キーが置かれているフレーム。1 ティックで複数フレームをまたぐことがあるため、検出されたフレームとは限りません |
+| `source` | `int` | 発火したソースのハンドル（[モーションブレンド](motion_blending.md#イベント) を参照） |
+| `integer` | `int` | 整数値 |
+| `point` | `Vector2` | 座標値 |
+| `rect` | `Rect2` | 矩形値（`x`, `y`, `width`, `height`） |
+| `string` | `String` | 文字列値 |
+
+`signal_emitted` は、シグナル名（`command_id`）を `command` に、パラメータを `value` に入れて渡します。`value` はパラメータ ID をキーにした `Dictionary` で、各値は `bool`・`int`・`float`・`String` などです。`info` には発生元の 4 キーが、上の表と同じ型で入ります。`audio` の payload は [サウンド再生](audio.md#サウンドイベントを観測する) にあります。
+
 ### 実装例: アニメーションの連続再生
-「攻撃」アニメーションが終了したら、自動的に「待機」アニメーションへ遷移させる実装例です。
+攻撃を 1 回再生し、終わったら待機のループに戻る実装例です。サンプルの Ringo の `attack1` と `wait1` を使います。このページの例では、ノードを `ss_player` と呼びます。
 
 ```gdscript
+@onready var ss_player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
+
 func _ready():
     # エディタのUI（ノードタブ）から接続することも可能ですが、コードで接続する場合は以下のように書きます。
     ss_player.animation_finished.connect(_on_animation_finished)
 
+func attack():
+    ss_player.set_loop_count(1)  # animation_finished は最後のループのあとにしか来ない
+    ss_player.set_animation("attack1")
+    ss_player.play()
+
 func _on_animation_finished(anim_name: String):
-    if anim_name == "attack":
-        # 攻撃が終わったら待機状態に戻る
-        ss_player.set_animation("idle")
+    if anim_name == "attack1":
+        # 待機のループに戻る。ループ回数は set_animation() を跨いで残る
+        ss_player.set_loop_count(-1)
+        ss_player.set_animation("wait1")
         ss_player.play()
 ```
 
@@ -130,6 +119,8 @@ func change_costume():
 ```
 
 この機能により、アニメーションデータをパーツごとに何パターンも用意することなく、効率的なアバターシステムを構築できます。差し替えが届くのは、このプレイヤー自身のアニメーションのパーツだけです。インスタンスパーツのサブアニメーションは、自分のテクスチャで描画を続けます。
+
+差し替える画像は、元の画像と同じピクセルサイズで、どのセルも同じ位置にある必要があります。各パーツは元の画像でのセルの矩形を描き続けるので、大きさの違う画像や詰め直した画像では、違う領域が表示されます。
 
 > [!TIP]
 > ![着せ替え前](../assets/7-cellmap_override_before.png)
@@ -228,7 +219,7 @@ Godot の `Transform2D` は 2×3 のアフィン変換をそのまま保持で�
 
 func _ready():
     # パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
-    ss_player.set_part_color_override("body", Color.RED, 1)  # 1 = Mul
+    ss_player.set_part_color_override("body", Color.RED, SpriteStudioPlayer2D.COLOR_BLEND_MUL)
 
     # 4 頂点それぞれに色を指定してグラデーションにすることもできます。
     ss_player.set_part_color_override_corners(

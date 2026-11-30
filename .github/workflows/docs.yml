@@ -20,6 +20,8 @@ on:
       - 'scripts/prepare-docs.*'
       - 'scripts/build-docs.*'
       - 'scripts/build-pages.*'
+      - 'scripts/build-class-reference.py'
+      - 'ss_player/doc_classes/**'
       - 'README*.md'
       - 'CONTRIBUTING.md'
       - 'misc/ADDON_README.md'
@@ -57,6 +59,9 @@ jobs:
           python-version: 3.x
           cache: pip
           cache-dependency-path: docs/requirements.txt
+
+      - name: Check the class reference pages against the XML
+        run: python3 scripts/build-class-reference.py --check
 
       - name: Install dependencies
         run: ./scripts/prepare-docs.sh

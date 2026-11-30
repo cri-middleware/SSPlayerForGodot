@@ -10,7 +10,7 @@ SpriteStudio プロジェクト (`.sspj`) から SpriteStudio のランタイム
 
 ### 1. ツールの取得
 
-[SpriteStudio-SDK の Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) から、SS Importer ドックの下部の **converter:** 行と同じバージョンのリリースを選び、該当プラットフォーム (Windows / macOS / Linux) 向けの `ssconverter-cli` バイナリをダウンロードします。異なるスキーマ版で作られた `.ssab` は読み込めません。
+[SpriteStudio-SDK の Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) から、該当プラットフォーム (Windows / macOS / Linux) 向けの `ssconverter-cli` バイナリをダウンロードします。選ぶのは、アドオンのビルドに使ったリリースです。アドオンの Release のノートに書かれていて、SS Importer ドックの下部の **converter:** 行にもその版が出ます。一致している必要があるのは `.ssab` のスキーマで、`ssconverter-cli --version` が表示します（`ssab schema v1`）。同じスキーマを表示するなら、ほかの SDK のリリースでも使えます。スキーマが違う `.ssab` は読み込めません。
 
 ### 2. コマンドラインからの実行
 
@@ -30,7 +30,9 @@ SpriteStudio プロジェクト (`.sspj`) から SpriteStudio のランタイム
 
 変換結果は、元の `.sspj` と同じディレクトリに `<sspj 名>/` というフォルダが作成され、その配下に `.ssab` (アニメパック単位) および `.ssqb` (シーケンス単位) として出力されます。参照しているテクスチャとサウンドも同じフォルダに置かれます。
 
-生成されたファイルを Godot プロジェクトの `res://` 配下の任意のディレクトリにコピーすることで、Godot 上で `SSABResource` / `SSQBResource` として読み込めるようになります。
+生成されたファイルを Godot プロジェクトの `res://` 配下の任意のディレクトリにコピーすることで、Godot 上で `SSABResource` / `SSQBResource` として読み込めるようになります。`.ssqb` は読み込めますが、再生するノードはありません。
+
+隣の画像が描画されるのは、Godot がインポートしてからです。エディタを開かずにプロジェクトを動かす CI では、[コマンドラインで再生を検証する](verify_playback.md#初回の前に-プロジェクトを-1-度インポートする) のとおり、先にインポートします。続けて同じページのスモークテストを回すと、スキーマの違うものなど、アドオンが読めない `.ssab` を見つけられます。そうした `.ssab` は読み込めず、テストが失敗します。
 
 > [!IMPORTANT]
 > コピーするのは **`<sspj 名>/` フォルダごと**です。`.ssab` は参照するテクスチャ・サウンド・Instance パーツの参照先を、自身のディレクトリを基準にしたパスで解決します。中身を分けて配置すると解決に失敗します。詳しくは [生成アセットの構成と配信](generated_assets.md#依存関係) を参照してください。

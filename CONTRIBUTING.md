@@ -91,6 +91,8 @@ Once built, open the `examples/overall_gdextension` project in the Godot Editor 
 ### Documentation
 Pages live as both `docs/en/<path>` and `docs/ja/<path>`; there is no fallback locale, so a page missing from one side is a nav entry pointing at nothing. Each locale also ships its own `docs/<locale>/assets/`, and asset paths are source-relative (`../assets/…`) **including inside raw `<video>` / `<img>` HTML**, which Zensical rewrites the same way it rewrites Markdown links. If you edit a page, build both locales before you finish. CI builds them too, both `--strict`, on a pull request that touches the site's sources, on the release PR and weekly.
 
+The class reference, `docs/<locale>/api/reference/`, is generated from `ss_player/doc_classes/*.xml`, the text the editor's help shows: change the XML, never those pages. `build-docs` rewrites them before it builds (`scripts/build-class-reference.py` alone does only that), and the rewritten pages go in the same commit as the XML; CI fails a pull request whose pages do not match it. The script also fails on a broken cross-reference in the XML and on a link from another page to a member the reference does not have, and names the `nav` and llmstxt entries a new class is missing.
+
 ```bash
 scripts/prepare-docs.sh                  # once: .venv + the pins in docs/requirements.txt
 scripts/build-docs.sh                    # English then Japanese, both --strict
@@ -205,6 +207,8 @@ Godot Engineとのネイティブな統合と高いパフォーマンスを維�
 
 ### ドキュメント
 ページは `docs/en/<path>` と `docs/ja/<path>` の両方に存在します。フォールバックロケールは無いため、片方に欠けたページは行き先の無い nav エントリになります。アセットもロケールごとに `docs/<locale>/assets/` を持ち、パスはソース相対（`../assets/…`）です。**生の `<video>` / `<img>` HTML の中でも同じ**で、Zensical は Markdown リンクと同じ規則で書き換えます。ページを編集したら、仕上げる前に両ロケールをビルドしてください。CI も、サイトのソースに触れるプルリクエスト、リリースのプルリクエスト、週次の実行で、両ロケールを `--strict` でビルドします。
+
+クラスリファレンス（`docs/<locale>/api/reference/`）は、エディタのヘルプと同じ `ss_player/doc_classes/*.xml` から生成します。直すのは XML で、これらのページは編集しません。`build-docs` がビルドの前に書き直し（`scripts/build-class-reference.py` 単体はそれだけを行います）、書き直されたページは XML と同じコミットに入れます。XML と一致しないページのプルリクエストは CI が落とします。このスクリプトは、XML の壊れた相互参照と、ほかのページからリファレンスに無いメンバーへのリンクでも失敗し、新しいクラスに足りない `nav` と llmstxt のエントリを示します。
 
 ```bash
 scripts/prepare-docs.sh                  # 一度だけ: .venv と docs/requirements.txt のピン
