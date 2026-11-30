@@ -31,7 +31,7 @@ Reconvert does not rebuild `_anims.res`. After you add, rename or delete animati
 Here is how to apply the generated library to your scene.
 
 1. **Prepare the Node**
-   Place a `SpriteStudioPlayer2D` node in your scene, assign the target `.ssab` file to its `Ssab` property, and turn **Autoplay** off. The `AnimationPlayer` drives the playhead, and a node that also plays itself fights it every frame (see [Driving from an AnimationPlayer](../api/player.md#driving-from-an-animationplayer)).
+   Place a `SpriteStudioPlayer2D` node in your scene, assign the target `.ssab` file to its `Ssab` property, and turn **Autoplay** off. The `AnimationPlayer` drives the playhead, and a node that also plays itself fights it every frame: do not call `play()` on it either.
 2. **Add an AnimationPlayer**
    Add an `AnimationPlayer` node to the scene.
 3. **Specify the Target (Important!)**
@@ -42,6 +42,8 @@ Here is how to apply the generated library to your scene.
    Click the folder icon (Load Library) in the dialog that appears, and load the generated `_anims.res` file.
 
 You will now see a list of all animations created in SpriteStudio directly in the AnimationPlayer dropdown!
+
+While the `AnimationPlayer` drives the playhead, each frame it lands on fires that frame's `user_data`, `signal_emitted` and `audio` once. The frames it steps over fire nothing, and a landing frame's audio keys are not sounded.
 
 ---
 
@@ -59,3 +61,13 @@ By setting the `Tree Root` to `AnimationNodeStateMachine`, you can visually cons
 
 ### C. Cutscenes and Cinematics
 By adding tracks that move the camera (`Camera2D`), change background colors, or trigger other visual effects, you can create fully synchronized event scenes (cutscenes) all within a single timeline.
+
+### D. Keyframing the Playhead on Your Own Track
+Without a generated library, a **Property Track** on the node's `frame_no` scrubs the animation in step with the rest of the timeline.
+
+1. Assign the `Ssab` resource, pick a `Current Animation` and turn **Autoplay** off, as in step 1 above.
+2. In the `AnimationPlayer`, add a **Property Track** targeting the node's `frame_no` property.
+3. Keyframe `frame_no` over time (e.g. `0` → the last frame across the desired duration). `frame_no` is a float, so values interpolate.
+4. Play the `AnimationPlayer`.
+
+The keyframe values live in the `AnimationPlayer`'s animation (the node's `frame_no` is not stored in the scene), and the same track drives playback at runtime.

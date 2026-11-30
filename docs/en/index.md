@@ -33,8 +33,8 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
     - [Verifying Playback from the Command Line](workflow/verify_playback.md) (headless checks and a PNG snapshot, for CI and coding assistants)
     - [Performance Tuning and Advanced Settings](workflow/tips.md)
 - **API Reference**
-    - [SpriteStudioPlayer2D](api/player.md)
-    - [Resource Classes](api/resource.md)
+    - [API by Task](api/index.md)
+    - Class reference: [`SpriteStudioPlayer2D`](api/reference/spritestudioplayer2d.md), [`SpriteStudioButton`](api/reference/spritestudiobutton.md), [`SpriteStudioPartAttachment2D`](api/reference/spritestudiopartattachment2d.md), [`SpriteStudioAudioBackend`](api/reference/spritestudioaudiobackend.md), [`SSABResource`](api/reference/ssabresource.md), [`SSQBResource`](api/reference/ssqbresource.md)
 - [Troubleshooting](troubleshooting.md)
 - [Limitations & Scope](limitations.md)
 - [Migration from v1.x](migration_from_v1.md)

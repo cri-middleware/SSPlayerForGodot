@@ -81,8 +81,8 @@ func _on_audio(payload: Dictionary) -> void:
 
 2 つのハッシュは `.ssab` 内でのサウンドのアドレスです。リソース側で解決します。
 
-* [`get_sound_stream(sound_list_name_hash, sound_name_hash) -> AudioStream`](../api/resource.md#ssabresource) — 読み込まれたストリーム。ファイルが存在しない / 非対応の場合は `null`。結果はリソースごとにキャッシュされます（見つからなかった結果も含む）。
-* [`get_sound_info(sound_list_name_hash, sound_name_hash) -> Dictionary`](../api/resource.md#ssabresource) — 何も読み込まずにメタデータだけを返します: `alias` / `file_path` / `path` / `file_path_hash` / `time_total`。
+* [`get_sound_stream(sound_list_name_hash, sound_name_hash) -> AudioStream`](../api/reference/ssabresource.md#get_sound_stream) — 読み込まれたストリーム。ファイルが存在しない / 非対応の場合は `null`。結果はリソースごとにキャッシュされます（見つからなかった結果も含む）。
+* [`get_sound_info(sound_list_name_hash, sound_name_hash) -> Dictionary`](../api/reference/ssabresource.md#get_sound_info) — 何も読み込まずにメタデータだけを返します: `alias` / `file_path` / `path` / `file_path_hash` / `time_total`。
 
 ---
 
@@ -114,5 +114,5 @@ func _play_audio(payload: Dictionary, ssab: SSABResource, player: Node) -> void:
 ## 関連ページ
 
 - [スクリプト制御とイベント駆動](usage_scripting.md) — 他のタイムラインイベント (`user_data` / `signal_emitted`) とスクリプト API 全般。
-- [SpriteStudioPlayer2D API](../api/player.md#サウンド-audio) — このページのプロパティに対応するメソッドリファレンス。
+- [SpriteStudioPlayer2D のクラスリファレンス](../api/reference/spritestudioplayer2d.md#play_audio) — このページのプロパティのリファレンス（英語）。
 - [制約と適用範囲](../limitations.md) — サウンドが共通ランタイムから引き継ぐ制約。

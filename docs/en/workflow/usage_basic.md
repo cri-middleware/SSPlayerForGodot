@@ -70,7 +70,7 @@ Once the node is selected, you can adjust various settings from Godot's Inspecto
 | `Speed Scale`              | float    | Playback speed multiplier (Default: 1.0)                            |
 | `Loop Count`               | int      | Number of loops (`-1` for infinite loop)                            |
 
-The rest of the Inspector's properties are described in the [SpriteStudioPlayer2D reference](../api/player.md).
+The rest of the Inspector's properties are described in the [SpriteStudioPlayer2D class reference](../api/reference/spritestudioplayer2d.md#properties).
 
 ---
 

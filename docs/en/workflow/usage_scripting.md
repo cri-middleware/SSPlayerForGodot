@@ -62,6 +62,23 @@ One of the most powerful features for Godot users is event linkage using "Signal
 
 All three timeline events (`user_data`, `signal_emitted`, `audio`) carry the same origin fields — `part_index`, `part_name`, `frame_no` and `source` — so a handler can tell *which* part fired without keeping a table of its own. On `user_data` and `audio` they sit in the payload; on `signal_emitted` they arrive as the separate `info` argument, because `value`'s keys are the parameter ids the animator authored and a fixed key could shadow one.
 
+### Payload Fields
+
+`user_data`'s `payload` always has the four origin keys. Of the four value keys, only the ones the animator set are present: an unset one is absent rather than `0`, since `0` is a value an author can mean.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `part_index` | `int` | Index of the part the key sits on |
+| `part_name` | `String` | Name of that part |
+| `frame_no` | `int` | The frame the key sits on. Not necessarily the frame it was noticed on: one tick can step across several |
+| `source` | `int` | Handle of the source that fired it (see [Motion Blending](motion_blending.md#events)) |
+| `integer` | `int` | Integer value |
+| `point` | `Vector2` | Point value |
+| `rect` | `Rect2` | Rectangle value (`x`, `y`, `width`, `height`) |
+| `string` | `String` | String value |
+
+`signal_emitted` passes the signal's name (`command_id`) as `command`, and its parameters as `value`: a `Dictionary` keyed by parameter id, each value a `bool`, `int`, `float`, `String` and so on. Its `info` holds the four origin keys, typed as in the table above. The `audio` payload is in [Audio Playback](audio.md#observing-audio-events).
+
 ### Example: Sequential Animation Playback
 Here is an example where an "idle" animation automatically plays after an "attack" animation finishes.
 

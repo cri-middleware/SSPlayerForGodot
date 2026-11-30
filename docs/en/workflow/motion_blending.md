@@ -2,7 +2,7 @@
 
 One `SpriteStudioPlayer2D` can play several animations at once: lay a limp over a walk, nod the head by a tracked value, or slide from idle into an attack instead of cutting. Animations are stacked on **tracks**, and the runtime folds them into one pose. Nothing changes in the `.ssab`; every animation comes from the one assigned to the player.
 
-The methods are listed in the [class reference](../api/player.md#motion-blending). This page is how they fit together.
+The methods are listed in [API by Task](../api/index.md#motion-blending). This page is how they fit together.
 
 ## The track stack
 

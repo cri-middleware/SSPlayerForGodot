@@ -28,4 +28,4 @@ When migrating from v1.x to the current version, please note the following major
   - `signal(command, value)` → `signal_emitted(command, value, info)` (`signal` is a GDScript keyword)
   - `frame_changed(frame)` → `frame_updated(frame_no: float)`
   - `anime_pack_changed` → Removed (Anime packs are now bundled within each `.ssab` file)
-  - For full details, see the [API Reference](api/player.md).
+  - For full details, see [API by Task](api/index.md).

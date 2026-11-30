@@ -62,6 +62,23 @@ Godot ユーザーにとって最も強力な機能の一つが「シグナル (
 
 タイムライン系の 3 イベント（`user_data` / `signal_emitted` / `audio`）は、いずれも同じ発生元フィールド（`part_index` / `part_name` / `frame_no` / `source`）を持ちます。そのため、どのパーツが発火したかを判定するために自前の対応表を持つ必要はありません。`user_data` と `audio` では payload に、`signal_emitted` では別引数の `info` に入ります。`value` のキーは作者が設定したパラメータ ID であり、固定キーを混ぜると衝突しうるためです。
 
+### payload のフィールド
+
+`user_data` の `payload` には、発生元を示す 4 つのキーが常に入ります。値の 4 キーは、作者が設定したものだけが入ります。未設定のキーは `0` で埋めずにキーごと省きます。`0` も作者が意図しうる値だからです。
+
+| キー | 型 | 内容 |
+| --- | --- | --- |
+| `part_index` | `int` | キーが置かれているパーツのインデックス |
+| `part_name` | `String` | そのパーツの名前 |
+| `frame_no` | `int` | キーが置かれているフレーム。1 ティックで複数フレームをまたぐことがあるため、検出されたフレームとは限りません |
+| `source` | `int` | 発火したソースのハンドル（[モーションブレンド](motion_blending.md#イベント) を参照） |
+| `integer` | `int` | 整数値 |
+| `point` | `Vector2` | 座標値 |
+| `rect` | `Rect2` | 矩形値（`x`, `y`, `width`, `height`） |
+| `string` | `String` | 文字列値 |
+
+`signal_emitted` は、シグナル名（`command_id`）を `command` に、パラメータを `value` に入れて渡します。`value` はパラメータ ID をキーにした `Dictionary` で、各値は `bool`・`int`・`float`・`String` などです。`info` には発生元の 4 キーが、上の表と同じ型で入ります。`audio` の payload は [サウンド再生](audio.md#サウンドイベントを観測する) にあります。
+
 ### 実装例: アニメーションの連続再生
 「攻撃」アニメーションが終了したら、自動的に「待機」アニメーションへ遷移させる実装例です。
 

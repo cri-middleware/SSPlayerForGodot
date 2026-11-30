@@ -68,7 +68,7 @@ Godot エディタの強力な機能を活かし、最短の手順でアニメ�
 | `Speed Scale`              | float  | 再生速度倍率 (既定: 1.0)                                            |
 | `Loop Count`               | int    | ループ回数 (`-1` で無限ループ)                                      |
 
-ほかのインスペクタープロパティは [SpriteStudioPlayer2D のリファレンス](../api/player.md) にあります。
+ほかのインスペクタープロパティは [SpriteStudioPlayer2D のクラスリファレンス](../api/reference/spritestudioplayer2d.md#properties)（英語）にあります。
 
 ---
 

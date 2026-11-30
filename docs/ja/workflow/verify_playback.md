@@ -166,4 +166,4 @@ echo "$out" | grep -q '^SNAPSHOT PASS$' && ! echo "$out" | grep -qE '^(SCRIPT ER
 ## 関連ページ
 
 * [トラブルシューティング](../troubleshooting.md) — アニメーションが空・出ないときの原因。
-* [SpriteStudioPlayer2D](../api/player.md) — 上で使ったメソッドの一覧。
+* [SpriteStudioPlayer2D](../api/reference/spritestudioplayer2d.md) — 上で使ったメソッドのリファレンス（英語）。

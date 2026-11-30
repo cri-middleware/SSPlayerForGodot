@@ -28,8 +28,8 @@
     - [コマンドラインで再生を検証する](workflow/verify_playback.md)（ヘッドレスでの確認と PNG スナップショット。CI やコーディングアシスタント向け）
     - [パフォーマンスチューニングと高度な設定](workflow/tips.md)
 - **API リファレンス**
-    - [SpriteStudioPlayer2D](api/player.md)
-    - [リソース管理クラス](api/resource.md)
+    - [用途別の API 索引](api/index.md)
+    - クラスリファレンス（英語）: [`SpriteStudioPlayer2D`](api/reference/spritestudioplayer2d.md)、[`SpriteStudioButton`](api/reference/spritestudiobutton.md)、[`SpriteStudioPartAttachment2D`](api/reference/spritestudiopartattachment2d.md)、[`SpriteStudioAudioBackend`](api/reference/spritestudioaudiobackend.md)、[`SSABResource`](api/reference/ssabresource.md)、[`SSQBResource`](api/reference/ssqbresource.md)
 - [トラブルシューティング](troubleshooting.md)
 - [制約と適用範囲](limitations.md)
 - [v1.x からのマイグレーション](migration_from_v1.md)

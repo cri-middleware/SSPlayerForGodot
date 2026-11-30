@@ -167,4 +167,4 @@ The image is `snapshot.png` in the project folder, `1152 x 648` — the size the
 ## See also
 
 * [Troubleshooting](../troubleshooting.md) — what an empty or missing animation usually means.
-* [SpriteStudioPlayer2D](../api/player.md) — every method used above.
+* [SpriteStudioPlayer2D](../api/reference/spritestudioplayer2d.md) — every method used above.

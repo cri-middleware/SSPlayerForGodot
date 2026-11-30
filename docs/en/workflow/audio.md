@@ -81,8 +81,8 @@ func _on_audio(payload: Dictionary) -> void:
 
 The two hashes are the address of the sound inside the `.ssab`. Resolve them through the resource:
 
-* [`get_sound_stream(sound_list_name_hash, sound_name_hash) -> AudioStream`](../api/resource.md#ssabresource) — the loaded stream, or `null` when the file is missing or unsupported. Results are cached per resource, including the misses.
-* [`get_sound_info(sound_list_name_hash, sound_name_hash) -> Dictionary`](../api/resource.md#ssabresource) — metadata without loading anything: `alias`, `file_path`, `path`, `file_path_hash`, `time_total`.
+* [`get_sound_stream(sound_list_name_hash, sound_name_hash) -> AudioStream`](../api/reference/ssabresource.md#get_sound_stream) — the loaded stream, or `null` when the file is missing or unsupported. Results are cached per resource, including the misses.
+* [`get_sound_info(sound_list_name_hash, sound_name_hash) -> Dictionary`](../api/reference/ssabresource.md#get_sound_info) — metadata without loading anything: `alias`, `file_path`, `path`, `file_path_hash`, `time_total`.
 
 ---
 
@@ -114,5 +114,5 @@ Assign it in the inspector (drag the script onto `Audio Backend`, or save it as 
 ## Related
 
 - [Scripting and Event-Driven Control](usage_scripting.md) — the other timeline events (`user_data`, `signal_emitted`) and the rest of the scripting API.
-- [SpriteStudioPlayer2D API](../api/player.md#audio) — the method-level reference for the properties on this page.
+- [SpriteStudioPlayer2D class reference](../api/reference/spritestudioplayer2d.md#play_audio) — the reference for the properties on this page.
 - [Limitations & Scope](../limitations.md) — the constraints audio inherits from the shared runtime.

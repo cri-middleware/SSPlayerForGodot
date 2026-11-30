@@ -28,4 +28,4 @@ v1.x から本バージョンへ移行する場合は、以下の大きな変更
   - `signal(command, value)` → `signal_emitted(command, value, info)`（`signal` は GDScript の予約語のため）
   - `frame_changed(frame)` → `frame_updated(frame_no: float)`
   - `anime_pack_changed` → 廃止（アニメパックは `.ssab` ごとに含まれるため不要）
-  - 詳細は [API リファレンス](api/player.md) をご確認ください。
+  - 詳細は [用途別の API 索引](api/index.md) をご確認ください。
