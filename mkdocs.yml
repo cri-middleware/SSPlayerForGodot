@@ -77,7 +77,7 @@ nav:
       - AnimationPlayer Integration: workflow/animation_player.md
       - Exporting Your Project: workflow/export.md
       - Generated Assets and Packs: workflow/generated_assets.md
-  - ⚙️ Advanced Topics:
+  - ⚙️ Advanced:
       - CLI Conversion & CI/CD: workflow/import.md
       - Verifying Playback from the Command Line: workflow/verify_playback.md
       - Performance Tuning & Advanced Settings: workflow/tips.md
@@ -87,7 +87,7 @@ nav:
   - 🩺 Troubleshooting: troubleshooting.md
   - ⚠️ Limitations: limitations.md
   - 🔄 Migration: migration_from_v1.md
-  - 🛠️ Developers:
+  - 🛠️ Build & Internals:
       - Build Guide: development/build.md
       - How the Player Is Put Together: development/architecture.md
   - ⚖️ License:

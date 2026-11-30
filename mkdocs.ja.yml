@@ -83,7 +83,7 @@ nav:
   - 🩺 トラブルシューティング: troubleshooting.md
   - ⚠️ 制約: limitations.md
   - 🔄 移行: migration_from_v1.md
-  - 🛠️ 開発者向け:
+  - 🛠️ ビルドと構成:
       - ビルドガイド: development/build.md
       - プレイヤーの構成: development/architecture.md
   - ⚖️ ライセンス:
