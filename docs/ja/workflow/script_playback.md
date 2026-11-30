@@ -59,9 +59,9 @@ func _process(_delta: float) -> void:
 >
 > 方向・スタイル・`frame_rate` はスクリプトから設定し（`player.playback_direction` / `player.frame_rate`）、シーンには保存されません。
 
-## 再生し終わるまで待つ
+## 再生し終わったら処理をする
 
-`animation_finished` を `await` すると、シグナルを接続せずにアニメーションの終わりを待てます。
+待機に戻る、使い捨ての演出を消すなど、アニメーションを再生し終えてから処理をするには、`animation_finished` シグナルを `await` します。
 
 ```gdscript
 func attack_then_wait() -> void:
@@ -74,9 +74,20 @@ func attack_then_wait() -> void:
     player.play()
 ```
 
+使い捨ての演出は、同じ方法で自分を消せます。
+
+```gdscript
+func play_once_and_free(effect: SpriteStudioPlayer2D) -> void:
+    effect.set_loop_count(1)
+    effect.play()
+    await effect.animation_finished
+    effect.queue_free()
+```
+
 - `animation_finished` は最後のループのあとにしか来ません。既定の `loop_count` は `-1` なので、そのままでは来ず、`await` も戻りません。先に回数を設定してください。
 - ループ回数はアニメーションを切り替えても残ります。ループさせるアニメーションでは `-1` に戻します。
-- この関数はコルーチンになります。終わるまで待ちたい呼び出し側は `await attack_then_wait()` と書きます。
+- `await` を含む関数はコルーチンになります。終わるまで待ちたい呼び出し側は `await attack_then_wait()` と書きます。
+- 1 回きりでなく、終わるたびに処理するなら、シグナルを接続します（[スクリプト制御とイベント](usage_scripting.md#実装例-アニメーションの連続再生)）。
 
 ## 次に読む
 

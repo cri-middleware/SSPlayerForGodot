@@ -59,9 +59,9 @@ func _process(_delta: float) -> void:
 >
 > The direction, style and `frame_rate` are set from a script (`player.playback_direction`, `player.frame_rate`) and are not saved with the scene.
 
-## Waiting Until It Ends
+## Doing Something When It Ends
 
-`await` on `animation_finished` waits for the animation to end, with no signal to connect:
+To act once an animation has played, such as going back to idle or removing a one-shot effect, `await` its `animation_finished` signal:
 
 ```gdscript
 func attack_then_wait() -> void:
@@ -74,9 +74,20 @@ func attack_then_wait() -> void:
     player.play()
 ```
 
+A one-shot effect removes itself the same way:
+
+```gdscript
+func play_once_and_free(effect: SpriteStudioPlayer2D) -> void:
+    effect.set_loop_count(1)
+    effect.play()
+    await effect.animation_finished
+    effect.queue_free()
+```
+
 - `animation_finished` comes only after the last loop. Under the default `loop_count` of `-1` it never comes, and the `await` never returns, so set a count first.
 - The loop count stays when the animation changes: set it back to `-1` for an animation that should loop.
-- The function is now a coroutine. A caller that has to wait for it writes `await attack_then_wait()`.
+- A function with `await` in it is a coroutine. A caller that has to wait for it writes `await attack_then_wait()`.
+- To act every time an animation ends rather than once, connect the signal instead, as in [Scripting and Events](usage_scripting.md#example-sequential-animation-playback).
 
 ## Next
 
