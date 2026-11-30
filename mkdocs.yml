@@ -85,9 +85,9 @@ nav:
       - SpriteStudioPlayer2D: api/player.md
       - Resource Classes: api/resource.md
   - 🩺 Troubleshooting: troubleshooting.md
-  - ⚠️ Limitations & Scope: limitations.md
-  - 🔄 Migration Guide: migration_from_v1.md
-  - 🛠️ For Player & SDK Developers:
+  - ⚠️ Limitations: limitations.md
+  - 🔄 Migration: migration_from_v1.md
+  - 🛠️ Developers:
       - Build Guide: development/build.md
       - How the Player Is Put Together: development/architecture.md
   - ⚖️ License:
