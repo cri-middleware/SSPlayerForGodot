@@ -1,0 +1,65 @@
+# ▶️ Playing from a Script
+
+A `SpriteStudioPlayer2D` whose **Ssab** and **Current Animation** are set in the Inspector plays on its own when the scene starts, since **Autoplay** is on by default. A script decides what plays and when: it gives the node an `.ssab`, chooses the animation, and holds, resumes or stops it.
+
+## Loading and Playing
+
+```gdscript
+extends Node2D
+
+@onready var player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
+
+func _ready() -> void:
+    var ssab: SSABResource = load("res://ssab_generated/Ringo/Ringo.ssab")
+    player.set_ssab_resource(ssab)
+    player.set_animation("walk")
+    player.play()
+```
+
+- **The path.** Conversion writes each `.sspj` to a folder of its own name, so `Ringo.sspj` becomes `res://ssab_generated/Ringo/`. To get a path exactly, right-click the `.ssab` in the FileSystem dock and choose **Copy Path**.
+- **The animation name.** `get_animation_names()` lists the animations in the `.ssab`, the same list the Inspector's **Current Animation** offers.
+- **Looping.** It loops until it is stopped, since `loop_count` is `-1` by default. Call `set_loop_count(1)` before `play()` to play it once.
+
+## Adding the Node from a Script
+
+A node a script creates takes the same calls:
+
+```gdscript
+func spawn_ringo() -> SpriteStudioPlayer2D:
+    var player := SpriteStudioPlayer2D.new()
+    add_child(player)
+    player.set_ssab_resource(load("res://ssab_generated/Ringo/Ringo.ssab"))
+    player.set_animation("walk")
+    player.play()
+    return player
+```
+
+## Holding, Resuming and Stopping
+
+```gdscript
+func _process(_delta: float) -> void:
+    # Hold and release with the Space key
+    if Input.is_action_just_pressed("ui_accept"):
+        if player.is_pausing():
+            player.resume()
+        elif player.is_playing():
+            player.pause()
+        else:
+            # Stopped: play() starts over from the section start.
+            player.play()
+```
+
+> [!IMPORTANT]
+> There are three states, not two. **`is_playing()` stays `true` while paused** — a pause is a hold, not a stop — so `is_pausing()` is what tells a held animation from a running one, and both are `false` before the first `play()` and after `stop()`.
+>
+> **`play()` is not a resume.** It rewinds to the start of the section and re-arms the loop counter. Lift a hold with `resume()`, and carry on from a stop with `play(get_frame_no())`.
+
+> [!NOTE]
+> **What an animation change keeps.** Everything you set: `Loop Count`, `Speed Scale`, `Frame Skip Enabled`, `Sub Frame Enabled`, a `frame_rate` override, and the playback **direction and style** all survive `set_animation()`. Only the **playback section** resets, to the new clip's own range.
+>
+> The direction, style and `frame_rate` are set from a script (`player.playback_direction`, `player.frame_rate`) and are not saved with the scene.
+
+## Next
+
+- To act when an animation ends, loops or reaches a key on its timeline: [Scripting and Events](usage_scripting.md#implementing-event-driven-logic-with-signals).
+- Every playback method, by task: [API by Task](../api/index.md#playback).

@@ -1,46 +1,7 @@
 # 📝 スクリプト制御とイベント駆動
 
-Godot の GDScript を使って `SpriteStudioPlayer2D` を制御する方法を解説します。
+再生が始まったあとにスクリプトで行うことを解説します。シグナルでの反応、テクスチャの差し替え、パーツへの追従と上書きです。`.ssab` の読み込み、再生の開始と一時停止は [スクリプトから再生する](script_playback.md) にあります。
 Godot の設計思想（ノードとシグナル）に沿った直感的な API が提供されており、ゲームロジックへの組み込みが非常に容易です。
-
----
-
-## 直感的な再生制御
-
-インスペクターでの操作と同様に、スクリプトからもシンプルなメソッド呼び出しでアニメーションを制御できます。
-
-```gdscript
-extends Node2D
-
-@onready var ss_player = $SpriteStudioPlayer2D
-
-func _ready():
-    # アニメーション名を指定
-    ss_player.set_animation("attack")
-    # 再生開始
-    ss_player.play()
-
-func _process(delta):
-    # スペースキーで一時停止 / 再開
-    if Input.is_action_just_pressed("ui_accept"):
-        if ss_player.is_pausing():
-            ss_player.resume()
-        elif ss_player.is_playing():
-            ss_player.pause()
-        else:
-            # 停止済み。play() は区間の先頭から再生し直します。
-            ss_player.play()
-```
-
-> [!IMPORTANT]
-> 状態は 2 つではなく 3 つです。**`is_playing()` は一時停止中も `true` のまま**であり（一時停止は「保持」であって「停止」ではありません）、保持中かどうかを区別するのが `is_pausing()` です。初回の `play()` の前と `stop()` の後は、どちらも `false` になります。
->
-> **`play()` は「再開」ではありません。** 区間の先頭へ巻き戻し、ループ回数を再設定します。保持の解除は `resume()`、停止位置からの続きは `play(get_frame_no())` を使ってください。
-
-> [!NOTE]
-> **アニメーション切り替えで残るもの。** 設定したものはすべて残ります。`Loop Count` / `Speed Scale` / `Frame Skip Enabled` / `Sub Frame Enabled`、`frame_rate` の上書き、再生**方向とスタイル** はいずれも `set_animation()` を跨いで保持されます。リセットされるのは **再生区間** だけで、新しいクリップ自身の範囲に戻ります。
->
-> 方向・スタイル・`frame_rate` はスクリプトから設定し（`player.playback_direction` / `player.frame_rate`）、シーンには保存されません。
 
 ---
 

@@ -11,22 +11,14 @@
 | [`SSABResource`](reference/ssabresource.md) | アニメーションのデータ（`.ssab`） |
 | [`SSQBResource`](reference/ssqbresource.md) | シーケンスのデータ（`.ssqb`）。読み込めるが、再生するノードはない |
 
-```gdscript
-@onready var player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
-
-func _ready() -> void:
-    player.ssab = load("res://ssab_generated/Sample.ssab")
-    player.current_animation = "anime_1"
-    player.loop_count = -1  # 無限ループ
-    player.play()
-```
+コードから `.ssab` を読み込んで再生するところは、[スクリプトから再生する](../workflow/script_playback.md) から始めてください。
 
 ## 再生
 
 | やりたいこと | 使うもの |
 | --- | --- |
-| ノードにアニメーションのデータを渡す | [`ssab`](reference/spritestudioplayer2d.md#ssab) |
-| アニメーションを選ぶ | [`current_animation`](reference/spritestudioplayer2d.md#current_animation)、[`get_animation_names()`](reference/spritestudioplayer2d.md#get_animation_names) |
+| ノードにアニメーションのデータを渡す | [`set_ssab_resource()`](reference/spritestudioplayer2d.md#ssab) |
+| アニメーションを選ぶ | [`set_animation()`](reference/spritestudioplayer2d.md#current_animation)、[`get_animation_names()`](reference/spritestudioplayer2d.md#get_animation_names) |
 | 再生・一時停止・再開・停止 | [`play()`](reference/spritestudioplayer2d.md#play)、[`pause()`](reference/spritestudioplayer2d.md#pause)、[`resume()`](reference/spritestudioplayer2d.md#resume)、[`stop()`](reference/spritestudioplayer2d.md#stop) |
 | シーンの開始と同時に再生する | [`autoplay`](reference/spritestudioplayer2d.md#autoplay) |
 | 再生の状態を調べる | [`is_playing()`](reference/spritestudioplayer2d.md#is_playing)、[`is_pausing()`](reference/spritestudioplayer2d.md#is_pausing)、[`is_finished()`](reference/spritestudioplayer2d.md#is_finished)、[`just_looped()`](reference/spritestudioplayer2d.md#just_looped) |
@@ -40,7 +32,7 @@ func _ready() -> void:
 | 描画位置をずらす・反転する | [`offset`](reference/spritestudioplayer2d.md#offset)、[`flip_h`](reference/spritestudioplayer2d.md#flip_h)、[`flip_v`](reference/spritestudioplayer2d.md#flip_v) |
 | `AnimationPlayer` のタイムラインから動かす | トラックで [`frame_no`](reference/spritestudioplayer2d.md#frame_no) と [`current_animation`](reference/spritestudioplayer2d.md#current_animation) を動かす |
 
-ガイド: [スクリプト制御とイベント](../workflow/usage_scripting.md)、[パフォーマンスチューニング](../workflow/tips.md)、[AnimationPlayer 連携](../workflow/animation_player.md)
+ガイド: [スクリプトから再生する](../workflow/script_playback.md)、[パフォーマンスチューニング](../workflow/tips.md)、[AnimationPlayer 連携](../workflow/animation_player.md)
 
 ## イベント
 

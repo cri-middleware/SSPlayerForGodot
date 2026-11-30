@@ -1,46 +1,7 @@
 # 📝 Scripting and Event-Driven Control
 
-This page explains how to control `SpriteStudioPlayer2D` using Godot's GDScript.
+This page covers what a script does once the animation plays: reacting to it with signals, swapping textures, following parts and overriding them. Loading an `.ssab`, starting playback and holding it are in [Playing from a Script](script_playback.md).
 The intuitive API aligns with Godot's design philosophy (nodes and signals), making it very easy to integrate into your game logic.
-
----
-
-## Intuitive Playback Control
-
-Just like operating from the Inspector, you can control animations using simple method calls from your scripts.
-
-```gdscript
-extends Node2D
-
-@onready var ss_player = $SpriteStudioPlayer2D
-
-func _ready():
-    # Specify the animation name
-    ss_player.set_animation("attack")
-    # Start playback
-    ss_player.play()
-
-func _process(delta):
-    # Pause / resume with the Space key
-    if Input.is_action_just_pressed("ui_accept"):
-        if ss_player.is_pausing():
-            ss_player.resume()
-        elif ss_player.is_playing():
-            ss_player.pause()
-        else:
-            # Stopped — play() starts over from the section start.
-            ss_player.play()
-```
-
-> [!IMPORTANT]
-> There are three states, not two. **`is_playing()` stays `true` while paused** — a pause is a hold, not a stop — so `is_pausing()` is what tells a held animation from a running one, and both are `false` before the first `play()` and after `stop()`.
->
-> **`play()` is not a resume.** It rewinds to the start of the section and re-arms the loop counter. Lift a hold with `resume()`, and carry on from a stop with `play(get_frame_no())`.
-
-> [!NOTE]
-> **What an animation change keeps.** Everything you set: `Loop Count`, `Speed Scale`, `Frame Skip Enabled`, `Sub Frame Enabled`, a `frame_rate` override, and the playback **direction and style** all survive `set_animation()`. Only the **playback section** resets, to the new clip's own range.
->
-> The direction, style and `frame_rate` are set from a script (`player.playback_direction`, `player.frame_rate`) and are not saved with the scene.
 
 ---
 

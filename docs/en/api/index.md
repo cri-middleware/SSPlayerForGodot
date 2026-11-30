@@ -11,22 +11,14 @@ The add-on adds six classes, and each has a reference page with every property, 
 | [`SSABResource`](reference/ssabresource.md) | The animation data, an `.ssab` |
 | [`SSQBResource`](reference/ssqbresource.md) | Sequence data, an `.ssqb`: it loads, but no node plays it |
 
-```gdscript
-@onready var player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
-
-func _ready() -> void:
-    player.ssab = load("res://ssab_generated/Sample.ssab")
-    player.current_animation = "anime_1"
-    player.loop_count = -1  # loop forever
-    player.play()
-```
+To load an `.ssab` and start it from code, begin with [Playing from a Script](../workflow/script_playback.md).
 
 ## Playback
 
 | To | Use |
 | --- | --- |
-| Give the node its animation data | [`ssab`](reference/spritestudioplayer2d.md#ssab) |
-| Pick the animation | [`current_animation`](reference/spritestudioplayer2d.md#current_animation), [`get_animation_names()`](reference/spritestudioplayer2d.md#get_animation_names) |
+| Give the node its animation data | [`set_ssab_resource()`](reference/spritestudioplayer2d.md#ssab) |
+| Pick the animation | [`set_animation()`](reference/spritestudioplayer2d.md#current_animation), [`get_animation_names()`](reference/spritestudioplayer2d.md#get_animation_names) |
 | Start, hold, carry on and stop | [`play()`](reference/spritestudioplayer2d.md#play), [`pause()`](reference/spritestudioplayer2d.md#pause), [`resume()`](reference/spritestudioplayer2d.md#resume), [`stop()`](reference/spritestudioplayer2d.md#stop) |
 | Start on its own when the scene starts | [`autoplay`](reference/spritestudioplayer2d.md#autoplay) |
 | Ask what state playback is in | [`is_playing()`](reference/spritestudioplayer2d.md#is_playing), [`is_pausing()`](reference/spritestudioplayer2d.md#is_pausing), [`is_finished()`](reference/spritestudioplayer2d.md#is_finished), [`just_looped()`](reference/spritestudioplayer2d.md#just_looped) |
@@ -40,7 +32,7 @@ func _ready() -> void:
 | Move or mirror the drawing | [`offset`](reference/spritestudioplayer2d.md#offset), [`flip_h`](reference/spritestudioplayer2d.md#flip_h), [`flip_v`](reference/spritestudioplayer2d.md#flip_v) |
 | Drive it from an `AnimationPlayer` timeline | [`frame_no`](reference/spritestudioplayer2d.md#frame_no) and [`current_animation`](reference/spritestudioplayer2d.md#current_animation) on tracks |
 
-Guides: [Scripting and Events](../workflow/usage_scripting.md), [Performance Tuning](../workflow/tips.md), [AnimationPlayer Integration](../workflow/animation_player.md).
+Guides: [Playing from a Script](../workflow/script_playback.md), [Performance Tuning](../workflow/tips.md), [AnimationPlayer Integration](../workflow/animation_player.md).
 
 ## Events
 

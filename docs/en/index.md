@@ -21,6 +21,7 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
 - **Workflow**
     - [Asset Import & Editor Integration](workflow/usage_asset_pipeline.md)
     - [Basic Usage](workflow/usage_basic.md)
+    - [Playing from a Script](workflow/script_playback.md)
     - [Scripting & Events](workflow/usage_scripting.md)
     - [Motion Blending](workflow/motion_blending.md)
     - [UI Buttons](workflow/ui_buttons.md)

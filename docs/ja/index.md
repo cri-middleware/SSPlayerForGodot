@@ -16,6 +16,7 @@
 - **ワークフロー**
     - [アセットのインポートとエディタ連携](workflow/usage_asset_pipeline.md)
     - [基本的な使い方](workflow/usage_basic.md)
+    - [スクリプトから再生する](workflow/script_playback.md)
     - [スクリプト制御とイベント](workflow/usage_scripting.md)
     - [モーションブレンド](workflow/motion_blending.md)
     - [UI ボタン](workflow/ui_buttons.md)

@@ -1,0 +1,65 @@
+# ▶️ スクリプトから再生する
+
+インスペクターで **Ssab** と **Current Animation** を設定した `SpriteStudioPlayer2D` は、シーンの開始と同時に自分で再生します。**Autoplay** が既定でオンだからです。スクリプトでは、何をいつ再生するかを決めます。ノードに `.ssab` を渡し、アニメーションを選び、一時停止・再開・停止を行います。
+
+## 読み込んで再生する
+
+```gdscript
+extends Node2D
+
+@onready var player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
+
+func _ready() -> void:
+    var ssab: SSABResource = load("res://ssab_generated/Ringo/Ringo.ssab")
+    player.set_ssab_resource(ssab)
+    player.set_animation("walk")
+    player.play()
+```
+
+- **パス。** 変換は `.sspj` ごとに、その名前のフォルダへ書き出します。`Ringo.sspj` なら `res://ssab_generated/Ringo/` です。正確なパスは、ファイルシステムドックで `.ssab` を右クリックし、**パスをコピー** で取れます。
+- **アニメーション名。** `get_animation_names()` が `.ssab` に入っているアニメーションを返します。インスペクターの **Current Animation** に並ぶものと同じです。
+- **ループ。** `loop_count` の既定値は `-1` なので、止めるまでループします。1 回だけ再生するには、`play()` の前に `set_loop_count(1)` を呼びます。
+
+## スクリプトでノードを追加する
+
+スクリプトで作ったノードにも、同じ呼び出しが使えます。
+
+```gdscript
+func spawn_ringo() -> SpriteStudioPlayer2D:
+    var player := SpriteStudioPlayer2D.new()
+    add_child(player)
+    player.set_ssab_resource(load("res://ssab_generated/Ringo/Ringo.ssab"))
+    player.set_animation("walk")
+    player.play()
+    return player
+```
+
+## 一時停止・再開・停止
+
+```gdscript
+func _process(_delta: float) -> void:
+    # スペースキーで一時停止 / 再開
+    if Input.is_action_just_pressed("ui_accept"):
+        if player.is_pausing():
+            player.resume()
+        elif player.is_playing():
+            player.pause()
+        else:
+            # 停止済み。play() は区間の先頭から再生し直します。
+            player.play()
+```
+
+> [!IMPORTANT]
+> 状態は 2 つではなく 3 つです。**`is_playing()` は一時停止中も `true` のまま**であり（一時停止は「保持」であって「停止」ではありません）、保持中かどうかを区別するのが `is_pausing()` です。初回の `play()` の前と `stop()` の後は、どちらも `false` になります。
+>
+> **`play()` は「再開」ではありません。** 区間の先頭へ巻き戻し、ループ回数を再設定します。保持の解除は `resume()`、停止位置からの続きは `play(get_frame_no())` を使ってください。
+
+> [!NOTE]
+> **アニメーション切り替えで残るもの。** 設定したものはすべて残ります。`Loop Count` / `Speed Scale` / `Frame Skip Enabled` / `Sub Frame Enabled`、`frame_rate` の上書き、再生**方向とスタイル** はいずれも `set_animation()` を跨いで保持されます。リセットされるのは **再生区間** だけで、新しいクリップ自身の範囲に戻ります。
+>
+> 方向・スタイル・`frame_rate` はスクリプトから設定し（`player.playback_direction` / `player.frame_rate`）、シーンには保存されません。
+
+## 次に読む
+
+- アニメーションの終了・ループ・タイムラインのキーに応じて処理する: [スクリプト制御とイベント](usage_scripting.md#シグナルによるイベント駆動の実装)
+- 再生のメソッドを用途別に: [用途別の API 索引](../api/index.md#再生)
