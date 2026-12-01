@@ -59,6 +59,15 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
 - **Godot Engine**: 4.7 or later.
 - **SpriteStudio**: projects authored in SpriteStudio 7.6 or later.
 
+## For AI Assistants
+
+These docs are also published as Markdown, so you can hand them to an AI assistant instead of pasting pages in one by one.
+
+- [`llms.txt`](https://cri-middleware.github.io/SSPlayerForGodot/llms.txt) indexes the pages, for an assistant to read first and pick from. [`llms-full.txt`](https://cri-middleware.github.io/SSPlayerForGodot/llms-full.txt) holds every page in one file.
+- On this site, the button beside each page's title copies that page as Markdown.
+- The addon you installed carries the same pages for its version in `addons/spritestudio/`, starting at `README.md`, so an assistant working in your project can read them without a network.
+- [Docs for Your Assistant](https://cri-middleware.github.io/SpriteStudio-Docs/ai/docs/) on the portal covers every official site and package. To tell a coding assistant about SpriteStudio before it opens these docs, install the [plugin](https://cri-middleware.github.io/SpriteStudio-Docs/ai/).
+
 ## Related Repositories
 
 - [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/) — the documentation portal for the SDK and its official players, with a [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of SpriteStudio's terms.
