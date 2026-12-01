@@ -39,7 +39,7 @@ plugins:
         the same text as the editor's own help (Help > Search Help).
       sections:
         Using the Player:
-          - index.md: "What the player is, the live demo and the sample data to start from, its key features, the supported Godot Engine and SpriteStudio versions, where these docs are as Markdown for an AI assistant (`llms.txt`, the copy inside the addon), and the related repositories."
+          - index.md: "What the player is, the live demo and the sample data to start from, its key features, the supported Godot Engine and SpriteStudio versions, and the related repositories."
           - setup/install.md: "The GDExtension from a release ZIP: copy its `addons` folder into the project root and restart the editor, then continue by whether you already have an `.ssab`. The custom-module build is in the Build Guide."
           - workflow/usage_asset_pipeline.md: "Converting a `.sspj` by dropping it on the SS Importer dock (the output folder, `res://ssab_generated`), then the loop of **Open SSPJ**, editing in SpriteStudio and **Reconvert**, also from the FileSystem dock's right-click menu. Sharing `.ssplayer_sources.cfg` in a team, re-linking a moved `.sspj`, and no Open SSPJ button on Linux."
           - workflow/usage_basic.md: "Placing an `.ssab` in a scene (drag it into the 2D view, or add `SpriteStudioPlayer2D` and set `Ssab`), the main Inspector properties (`Current Animation`, `Autoplay`, `Loop Count`, `Speed Scale`), the bottom-panel preview with its shortcuts, and mask parts."
