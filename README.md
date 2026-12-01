@@ -18,7 +18,7 @@ A high-performance extension plugin (GDExtension / Custom Module) for playing an
 
 ## 📚 Documentation
 
-Comprehensive documentation is available in the `docs/` folder — the data-flow diagram, key features and supported versions are all there:
+Comprehensive documentation is available in the `docs/` folder — the key features and supported versions are there too:
 
 - [**Documentation site (hosted)**](https://cri-middleware.github.io/SSPlayerForGodot/)
 - [**Documentation (English)**](./docs/en/index.md)
