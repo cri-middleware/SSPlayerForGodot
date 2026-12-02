@@ -10,7 +10,7 @@ When migrating from v1.x to the current version, please note the following major
 ## 2. Node and GDScript API Changes
 - **Node Change**: The node to use has changed. Please use the new `SpriteStudioPlayer2D` node instead of the old `GdNodeSsPlayer`.
 - **Resource Assignment**:
-  - Previously, you had to assign multiple files via `res_player.res_project = load("...sspj")` and `set_anime_pack("...ssae")`. In the current version, a `.ssab` file is generated per `.ssae` (Anime Pack).
+  - Previously, you had to assign multiple files via `res_player.res_project = load("...sspj")` and `set_anime_pack("...ssae")`. In the current version, a `.ssab` file is generated per `.ssae` (animation pack).
   - Therefore, you simply need to set the `.ssab` containing the animation you want to play using `set_ssab_resource(load("...ssab"))`.
 - **Loop Playback**: The previous `set_loop(bool)` method has been replaced with `set_loop_count(int)` (`-1` for infinite loop, `1` for play once / no loop).
 - **Method Renames and Removals**:
@@ -19,13 +19,13 @@ When migrating from v1.x to the current version, please note the following major
   - `set_frame()` / `get_frame()` → `set_frame_no()` / `get_frame_no()`
   - `get_loop()` → `get_loop_count()`
   - `get_fps()` → `get_frame_rate()`
-  - `set_anime_pack()` / `get_anime_pack()` → Removed (Anime packs are now bundled within each `.ssab` file)
+  - `set_anime_pack()` / `get_anime_pack()` → Removed: each `.ssab` is one animation pack, so to use another pack's animations, assign its `.ssab` with `set_ssab_resource()`
   - `set_play()` / `get_play()` → Removed (Use `play()`, `stop()`, and `is_playing()` instead)
-  - `pause(bool)` → `pause()` (No longer takes arguments)
+  - `pause(true)` → `pause()`, and `pause(false)` → `resume()`. `play()` starts over from the section start rather than resuming, and `is_playing()` stays `true` while paused: `is_pausing()` tells the two apart
   - `set_texture_interpolate()` / `get_texture_interpolate()` → Removed (Use Godot 4's native `Texture Filter` property on the CanvasItem instead)
 - **Signals**: `animation_finished` and `animation_changed` keep their names. The others have changed:
   - `user_data(flag, int_value, rect_value, point_value, string_value)` → `user_data(payload: Dictionary)`
   - `signal(command, value)` → `signal_emitted(command, value, info)` (`signal` is a GDScript keyword)
   - `frame_changed(frame)` → `frame_updated(frame_no: float)`
-  - `anime_pack_changed` → Removed (Anime packs are now bundled within each `.ssab` file)
-  - For full details, see the [API Reference](api/player.md).
+  - `anime_pack_changed` → Removed, since each `.ssab` is one animation pack
+  - For full details, see [API by Task](api/index.md).

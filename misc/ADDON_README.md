@@ -10,7 +10,8 @@ This folder is the whole add-on: `spritestudio.gdextension`, the native librarie
 
 | To find out | Read |
 | --- | --- |
-| What a method, property or signal does | [docs/api/player.md](docs/api/player.md), [docs/api/resource.md](docs/api/resource.md) |
+| Which method, property or signal does a job | [docs/api/index.md](docs/api/index.md) |
+| What a method, property or signal does | The class reference, one page per class in `docs/api/reference/`, such as [docs/api/reference/spritestudioplayer2d.md](docs/api/reference/spritestudioplayer2d.md) |
 | How to control playback and react to events from GDScript | [docs/workflow/usage_scripting.md](docs/workflow/usage_scripting.md) |
 | How to check from the command line that an animation loads and plays | [docs/workflow/verify_playback.md](docs/workflow/verify_playback.md) |
 | Why nothing draws, or why the node is missing | [docs/troubleshooting.md](docs/troubleshooting.md) |

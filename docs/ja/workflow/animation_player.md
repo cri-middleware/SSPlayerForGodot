@@ -10,7 +10,7 @@ Godot 標準の `AnimationPlayer` と組み合わせることで、`SpriteStudio
 
 `SpriteStudioPlayer2D` を `AnimationPlayer` で制御するためには、まず対象の `.ssab` に含まれるすべてのアニメーション（walk, attack など）を Godot が読み込める `AnimationLibrary`（`_anims.res`）に変換する必要があります。
 
-1. Godot エディタ上で、ファイルシステムから `.ssab` ファイルを選択します。
+1. Godot エディタ上で、ファイルシステムドックの `.ssab` をダブルクリックするか、それを使う `SpriteStudioPlayer2D` を選択して、インスペクターにボタンを表示します。
 2. インスペクター上部、**Reconvert** の隣にある **「Gen AnimLib」** ボタン（AnimationPlayer 用ライブラリの生成）をクリックします。
 3. 成功すると、同じフォルダに `[元のファイル名]_anims.res` というファイルが生成されます。
 
@@ -30,12 +30,17 @@ Reconvert は `_anims.res` を作り直しません。SpriteStudio でアニメ�
 
 生成されたライブラリを実際にシーンへ適用する手順です。
 
-1. **ノードの準備** シーン上に `SpriteStudioPlayer2D` ノードを配置し、対象の `.ssab` を `Ssab` にセットして、**Autoplay** をオフにします。再生ヘッドは `AnimationPlayer` が駆動するため、ノード自身も再生していると毎フレーム競合します（[AnimationPlayer から駆動する](../api/player.md#animationplayer-から駆動する) を参照）。
+1. **ノードの準備** シーン上に `SpriteStudioPlayer2D` ノードを配置し、対象の `.ssab` を `Ssab` にセットして、**Autoplay** をオフにします。再生ヘッドは `AnimationPlayer` が駆動するため、ノード自身も再生していると毎フレーム競合します。`play()` も呼ばないでください。
 2. **AnimationPlayer の追加** シーン内に `AnimationPlayer` ノードを追加します。
 3. **ターゲットの指定（重要！）** 追加した `AnimationPlayer` ノードを選択し、インスペクター内の **`Root Node`** を、手順1の **`SpriteStudioPlayer2D` ノード** に設定します。*※自動生成されたアニメーションは「対象ノード自身の `current_animation` と `frame_no` を制御する」ようになっているため、Root Node を対象ノードに向ける必要があります。*
 4. **ライブラリの読み込み** エディタ下部の「アニメーション (Animation)」パネルを開き、「アニメーション」メニュー ＞ **「アニメーションの管理... (Manage Animations)」** をクリックします。出てきたウィンドウのフォルダアイコン（ライブラリをロード）を押し、生成された `_anims.res` を読み込みます。
 
 これで AnimationPlayer のドロップダウンに、SpriteStudio で作成したアニメーション一覧が表示されるようになります！
+
+`AnimationPlayer` が再生ヘッドを駆動しているあいだは、到達したフレームごとに、そのフレームの `user_data`・`signal_emitted`・`audio` が 1 回発火します。飛び越えたフレームは発火しません。
+
+> [!IMPORTANT]
+> **`AnimationPlayer` が再生ヘッドを駆動しているあいだは、組み込みのサウンドは鳴りません。** 毎フレームの設定がシークになり、シークでは音が鳴らないためです。音は同じタイムラインの **Audio Playback Track** か、`audio` シグナルから鳴らしてください。
 
 ---
 
@@ -52,3 +57,13 @@ AnimationPlayer のタイムライン上で「トラックを追加」し、`Cal
 
 ### C. カットシーン・シネマティクス
 カメラ (`Camera2D`) の位置を動かすトラックや、背景の色を変えるトラックなどを追加することで、キャラクターの動きと完全に連動したイベントシーン（カットシーン）をひとつのタイムライン上で作成できます。
+
+### D. 再生ヘッドを自分のトラックでキーフレームする
+ライブラリを生成しなくても、ノードの `frame_no` を対象にした **プロパティトラック** で、タイムラインのほかのトラックと同期させてアニメーションをスクラブできます。
+
+1. 上の手順 1 と同じく、`Ssab` を割り当てて `Current Animation` を選び、**Autoplay** をオフにします。
+2. `AnimationPlayer` で、ノードの `frame_no` プロパティを対象に **プロパティトラック** を追加します。
+3. `frame_no` を時間に沿ってキーフレームします（例：尺に合わせて `0` → 最終フレーム）。`frame_no` は float なので補間されます。
+4. `AnimationPlayer` を再生します。
+
+キー値は `AnimationPlayer` のアニメーション側に保存され（ノードの `frame_no` はシーンに保存されません）、同じトラックがランタイムでも再生を駆動します。

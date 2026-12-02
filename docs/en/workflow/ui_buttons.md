@@ -25,7 +25,7 @@ The button plays a different section of the player's animation for each state it
 
 When several hold at once, the first of `disabled`, `pressed`, `hover`, `focused` wins.
 
-In SpriteStudio, put **labels named after the states** — `normal`, `hover`, `pressed`, `disabled`, `focused`, lowercase — on the animation the player has selected. Each state plays from its label up to the frame before the next label of any name (or to the end of the animation), and loops. A state change starts the new section from its first frame at once.
+In SpriteStudio, put **[labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after the states** — `normal`, `hover`, `pressed`, `disabled`, `focused`, lowercase — on the animation the player has selected. Each state plays from its label up to the frame before the next label of any name (or to the end of the animation), and loops. A state change starts the new section from its first frame at once.
 
 An animation does not need every label. A state with none falls back:
 
@@ -68,7 +68,7 @@ The states are read from the animation the player has selected. Selecting anothe
 | `stretch_mode` | `STRETCH_FIT` | `STRETCH_FIT` fits the whole canvas inside the button; `STRETCH_COVER` fills the button with it; `STRETCH_KEEP` keeps the authored size with the player's origin at the button's center |
 | `alignment_horizontal` / `alignment_vertical` | `ALIGNMENT_CENTER` | Where the canvas sits when its shape differs from the button's: `ALIGNMENT_BEGIN` (left / top), `ALIGNMENT_CENTER`, `ALIGNMENT_END` (right / bottom). Ignored with `STRETCH_KEEP` |
 
-The canvas is the one the selected animation was authored in (see [The authored canvas](../api/player.md#the-authored-canvas)), so the fit does not change when a `state_clips` entry plays an animation with another canvas. `STRETCH_FIT` and `STRETCH_COVER` fit the canvas with the player's `offset` applied, so `offset` does not move the artwork. To place it yourself, use `STRETCH_KEEP`, where `offset` moves it. Turn on the button's `clip_contents` to cut off what overhangs.
+The canvas is the one the selected animation was authored in (see [`get_canvas_size()`](../api/reference/spritestudioplayer2d.md#get_canvas_size)), so the fit does not change when a `state_clips` entry plays an animation with another canvas. `STRETCH_FIT` and `STRETCH_COVER` fit the canvas with the player's `offset` applied, so `offset` does not move the artwork. To place it yourself, use `STRETCH_KEEP`, where `offset` moves it. Turn on the button's `clip_contents` to cut off what overhangs.
 
 ## Clicks on the artwork only
 

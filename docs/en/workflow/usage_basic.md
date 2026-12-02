@@ -3,7 +3,9 @@
 This page explains the basic workflow for placing and playing SpriteStudio animations in your Godot scene.
 
 > [!NOTE]
-> This page assumes that **an `.ssab` file has already been imported into your Godot project**. If you do not have an `.ssab` yet, first see [Asset Import and Editor Integration](usage_asset_pipeline.md) (editor-based import) or [CLI Conversion and Automation](import.md) (CLI-based import).
+> Import first: [Asset Import and Editor Integration](usage_asset_pipeline.md) turns your `.sspj` into the `.ssab` this page places.
+>
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ## Fastest Setup: Auto Node Creation via Drag & Drop
 
@@ -19,7 +21,7 @@ This action automatically creates a `SpriteStudioPlayer2D` node and assigns the 
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/3-setup_drag_and_drop.webm" type="video/webm">
 > </video>
-> <img src="../assets/3-setup_drag_and_drop.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/3-setup_drag_and_drop.webp" alt="Ringo.ssab dragged from the FileSystem dock into the 2D viewport is placed as a SpriteStudioPlayer2D node, then three knight .ssab files dragged together are placed at once." width="100%" style="display: none;" loading="lazy">
 
 ---
 
@@ -30,6 +32,9 @@ If you want to place the node in a specific location within an existing node hie
 1. Add a `SpriteStudioPlayer2D` node to your scene tree using the "+" button in the Scene dock.
 2. Select the added node and open the Inspector.
 3. Drag and drop the `.ssab` file from the FileSystem dock into the **`Ssab`** property box in the Inspector to attach it.
+
+> [!NOTE]
+> Clicking the artwork in the 2D viewport does not select the node: select it in the Scene dock, or click near its origin. A Material set on the node has no effect either. Both are in [Differences from Other 2D Nodes](../limitations.md#differences-from-other-2d-nodes).
 
 ---
 
@@ -45,7 +50,7 @@ Once the node is selected, you can adjust various settings from Godot's Inspecto
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/4-inspector_preview-1.webm" type="video/webm">
 > </video>
-> <img src="../assets/4-inspector_preview-1.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/4-inspector_preview-1.webp" alt="The animation dropdown in the Inspector lists the animations in Ringo.ssab and choosing run switches to it; the SpriteStudio bottom panel then plays it while Speed Scale and Sub Frame Enabled are changed." width="100%" style="display: none;" loading="lazy">
 
 2. **In-Editor Preview**
    With the node selected, the **SpriteStudio** bottom panel appears. Use its transport controls (play from start / play from current / stop, the frame scrubber, and the **Loop** and **Speed** controls next to them) to **play the animation directly in the editor without running the game**. Keyboard shortcuts mirror the AnimationPlayer editor: **D** play from current, **Shift+D** play from start, **S** stop (active while the panel is visible).
@@ -56,7 +61,7 @@ Once the node is selected, you can adjust various settings from Godot's Inspecto
 > <video autoplay loop muted playsinline width="100%">
 >   <source src="../assets/4-inspector_preview-2.webm" type="video/webm">
 > </video>
-> <img src="../assets/4-inspector_preview-2.webp" width="100%" style="display: none;" loading="lazy">
+> <img src="../assets/4-inspector_preview-2.webp" alt="Ringo plays from the SpriteStudio bottom panel; dragging Speed Scale down to 0.05 slows it to a crawl, Sub Frame Enabled is switched off and on, and the speed is put back." width="100%" style="display: none;" loading="lazy">
 
 ---
 
@@ -67,25 +72,10 @@ Once the node is selected, you can adjust various settings from Godot's Inspecto
 | `Ssab`            | Resource | The target `SSABResource` (`.ssab` file) to play                    |
 | `Current Animation`        | String   | The name of the currently selected animation                        |
 | `Autoplay`                 | bool     | Whether to play automatically when the game starts                  |
-| `Offset`                   | Vector2  | Drawing offset. Useful to shift visuals without changing the Node Transform |
-| `Flip H / Flip V`          | bool     | Horizontal / Vertical flip of the animation                         |
-| `Frame No`                 | float    | The current frame position                                          |
 | `Speed Scale`              | float    | Playback speed multiplier (Default: 1.0)                            |
 | `Loop Count`               | int      | Number of loops (`-1` for infinite loop)                            |
-| `Animation Section Start`  | int      | Start frame for partial playback. It cannot go past `Animation Section End`: move the end first |
-| `Animation Section End`    | int      | End frame for partial playback. It cannot go before `Animation Section Start`: move the start first |
-| `Frame Skip Enabled`       | bool     | Whether to skip frames when the draw interval exceeds the frame interval |
-| `Sub Frame Enabled`        | bool     | Whether to enable sub-frame interpolation                           |
-| `Animation Process Mode`   | int      | Whether to sync with `_physics_process` (Physics) or `_process` (Idle), or to leave stepping to `advance()` (Manual) |
-| `Play Audio`               | bool     | Whether the built-in player sounds the animation's audio parts (see [Audio Playback](audio.md)) |
-| `Audio Volume`             | float    | Linear volume `[0, 1]` for the built-in audio playback |
-| `Audio Bus`                | StringName | Bus the built-in audio playback plays on (Default: `Master`) |
-| `Audio Backend`            | Resource | Optional `SpriteStudioAudioBackend` that replaces the built-in audio playback |
 
-> [!NOTE]
-> **What an animation change keeps.** Everything you set: `Loop Count`, `Speed Scale`, `Frame Skip Enabled`, `Sub Frame Enabled`, a `frame_rate` override, and the playback **direction and style** all survive `set_animation()`. Only the **playback section** resets, to the new clip's own range.
->
-> The direction, style and `frame_rate` are set from a script (`player.playback_direction`, `player.frame_rate`) and are not saved with the scene.
+The rest of the Inspector's properties are described in the [SpriteStudioPlayer2D class reference](../api/reference/spritestudioplayer2d.md#properties).
 
 ---
 

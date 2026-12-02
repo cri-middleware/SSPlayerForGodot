@@ -64,7 +64,7 @@
 
 ### アニメーションが再生されない
 
-`.ssab` を割り当てると先頭のアニメーションが選ばれて最初のフレームが描画され、**Autoplay**（既定でオン）は実行中のゲームでシーンの開始時に再生を始めます（エディタでは始まりません）。ノードの準備ができた後でスクリプトから `.ssab` を割り当てた場合や、**Autoplay** をオフにした場合は、`play()` を呼んでください。
+`.ssab` を割り当てると先頭のアニメーションが選ばれて最初のフレームが描画され、**Autoplay**（既定でオン）は実行中のゲームでシーンの開始時に再生を始めます（エディタでは始まりません）。ノードの準備ができた後でスクリプトから `.ssab` を割り当てた場合や、**Autoplay** をオフにした場合は、`play()` を呼んでください。`set_animation()` で別のアニメーションに切り替えたあとも同じです。切り替えると、新しいアニメーションの先頭で再生が止まります。
 
 ### オーバーライドが画面に反映されない
 
@@ -97,6 +97,7 @@
 2. **`play_audio` がオフ**、または **`audio_backend` が割り当てられていて**、その `_play_audio()` が自前のサウンド基盤に届いていない。バックエンドを割り当てると内蔵プレイヤーは常に抑制されます。
 3. **サウンドファイルが読み込めていない。** パスは Godot がログに出します。`.wav` / `.ogg` は `AudioStream` としてインポートされますが、Godot がインポートしない形式は `null` になり黙って読み飛ばされます。
 4. **`audio_volume` が 0**、または `audio_bus` で指定したバスがミュートされている。
+5. **`AnimationPlayer` が再生ヘッドを駆動している。** 毎フレームの設定がシークになり、シークでは音が鳴りません。Audio Playback Track か `audio` シグナルを使います（[AnimationPlayer 連携](workflow/animation_player.md#2-animationplayer-のセットアップ)）。
 
 詳細は [サウンド再生](workflow/audio.md) を参照してください。
 
@@ -122,7 +123,7 @@ Linux 上の Godot エディタではこのボタンは表示されません。�
 
 ## Web エクスポート
 
-- **「GDExtension libraries are not supported by this engine version.」** — 素の Web テンプレートは GDExtension を読み込めません。`dlink_enabled=yes` でビルドしたエンジンテンプレートを用意してエクスポートプリセットで **Extensions Support** を有効にするか、どちらも不要な**カスタムモジュール**形態を使ってください。[プロジェクトのエクスポート → Web](workflow/export.md#web) を参照。
+- **「GDExtension libraries are not supported by this engine version.」** — Web エクスポートプリセットの **Extensions Support** が OFF です。ON にして書き出し直すか、これが不要な**カスタムモジュール**形態を使ってください。[プロジェクトのエクスポート → Web](workflow/export.md#web) を参照。
 - **ページは開くがアニメーションが出ない** — ランタイムは WebAssembly SIMD 付きでビルドされており、SIMD 非対応のブラウザでは動作しません。配信要件として扱ってください。
 - **COOP/COEP ヘッダは不要**です。Web ビルドは意図的にシングルスレッド (`nothread`) のため、通常の静的サーバーで動作します。
 

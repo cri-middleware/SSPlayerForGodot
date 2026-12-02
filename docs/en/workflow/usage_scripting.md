@@ -1,41 +1,7 @@
 # 📝 Scripting and Event-Driven Control
 
-This page explains how to control `SpriteStudioPlayer2D` using Godot's GDScript.
+This page covers what a script does once the animation plays: reacting to it with signals, swapping textures, following parts and overriding them. Loading an `.ssab`, starting playback and holding it are in [Playing from a Script](script_playback.md).
 The intuitive API aligns with Godot's design philosophy (nodes and signals), making it very easy to integrate into your game logic.
-
----
-
-## Intuitive Playback Control
-
-Just like operating from the Inspector, you can control animations using simple method calls from your scripts.
-
-```gdscript
-extends Node2D
-
-@onready var ss_player = $SpriteStudioPlayer2D
-
-func _ready():
-    # Specify the animation name
-    ss_player.set_animation("attack")
-    # Start playback
-    ss_player.play()
-
-func _process(delta):
-    # Pause / resume with the Space key
-    if Input.is_action_just_pressed("ui_accept"):
-        if ss_player.is_pausing():
-            ss_player.resume()
-        elif ss_player.is_playing():
-            ss_player.pause()
-        else:
-            # Stopped — play() starts over from the section start.
-            ss_player.play()
-```
-
-> [!IMPORTANT]
-> There are three states, not two. **`is_playing()` stays `true` while paused** — a pause is a hold, not a stop — so `is_pausing()` is what tells a held animation from a running one, and both are `false` before the first `play()` and after `stop()`.
->
-> **`play()` is not a resume.** It rewinds to the start of the section and re-arms the loop counter. Lift a hold with `resume()`, and carry on from a stop with `play(get_frame_no())`.
 
 ---
 
@@ -55,20 +21,48 @@ One of the most powerful features for Godot users is event linkage using "Signal
 * `audio(payload)`: Emitted when reaching an audio key. Observation only — the player sounds it as well unless you turn that off. See [Audio Playback](audio.md).
 * `frame_updated(frame_no)`: Emitted right after the frame's part poses are finalized. See [Part Tracking](#part-tracking-following-a-specified-part).
 
+> [!NOTE]
+> **Autoplay** starts the animation as the node becomes ready, before the `_ready()` of a script on its parent runs, so a handler connected there misses that first `animation_started`. To catch it, turn **Autoplay** off and call `play()` after connecting.
+
 All three timeline events (`user_data`, `signal_emitted`, `audio`) carry the same origin fields — `part_index`, `part_name`, `frame_no` and `source` — so a handler can tell *which* part fired without keeping a table of its own. On `user_data` and `audio` they sit in the payload; on `signal_emitted` they arrive as the separate `info` argument, because `value`'s keys are the parameter ids the animator authored and a fixed key could shadow one.
 
+### Payload Fields
+
+`user_data`'s `payload` always has the four origin keys. Of the four value keys, only the ones the animator set are present: an unset one is absent rather than `0`, since `0` is a value an author can mean.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `part_index` | `int` | Index of the part the key sits on |
+| `part_name` | `String` | Name of that part |
+| `frame_no` | `int` | The frame the key sits on. Not necessarily the frame it was noticed on: one tick can step across several |
+| `source` | `int` | Handle of the source that fired it (see [Motion Blending](motion_blending.md#events)) |
+| `integer` | `int` | Integer value |
+| `point` | `Vector2` | Point value |
+| `rect` | `Rect2` | Rectangle value (`x`, `y`, `width`, `height`) |
+| `string` | `String` | String value |
+
+`signal_emitted` passes the signal's name (`command_id`) as `command`, and its parameters as `value`: a `Dictionary` keyed by parameter id, each value a `bool`, `int`, `float`, `String` and so on. Its `info` holds the four origin keys, typed as in the table above. The `audio` payload is in [Audio Playback](audio.md#observing-audio-events).
+
 ### Example: Sequential Animation Playback
-Here is an example where an "idle" animation automatically plays after an "attack" animation finishes.
+An attack plays once and the idle loop follows it, with the Ringo sample's `attack1` and `wait1`. The examples on this page call the node `ss_player`.
 
 ```gdscript
+@onready var ss_player: SpriteStudioPlayer2D = $SpriteStudioPlayer2D
+
 func _ready():
     # You can also connect via the editor UI (Node tab), but to do it via code:
     ss_player.animation_finished.connect(_on_animation_finished)
 
+func attack():
+    ss_player.set_loop_count(1)  # animation_finished comes only after the last loop
+    ss_player.set_animation("attack1")
+    ss_player.play()
+
 func _on_animation_finished(anim_name: String):
-    if anim_name == "attack":
-        # Return to idle state after the attack
-        ss_player.set_animation("idle")
+    if anim_name == "attack1":
+        # Back to the idle loop; the loop count stays across set_animation()
+        ss_player.set_loop_count(-1)
+        ss_player.set_animation("wait1")
         ss_player.play()
 ```
 
@@ -125,6 +119,8 @@ func change_costume():
 ```
 
 This feature allows you to build an efficient avatar system without needing to prepare multiple animation variations for each part. The swap reaches the parts of this player's own animation only: an Instance part's sub-animation keeps drawing from its own textures.
+
+The new image has to match the one it replaces: the same pixel size, and every cell at the same place. Each part still draws the rectangle its cell has in the original image, so a larger or re-packed image shows the wrong regions.
 
 > [!TIP]
 > ![Before outfit change](../assets/7-cellmap_override_before.png)
@@ -223,7 +219,7 @@ Per-part runtime overrides let a script say "make this part this color / this ce
 
 func _ready():
     # Tint a part red (multiply). Applies to normal (image) parts.
-    ss_player.set_part_color_override("body", Color.RED, 1)  # 1 = Mul
+    ss_player.set_part_color_override("body", Color.RED, SpriteStudioPlayer2D.COLOR_BLEND_MUL)
 
     # Or give each of the four corners its own color, for a gradient.
     ss_player.set_part_color_override_corners(

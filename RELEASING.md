@@ -46,7 +46,13 @@ VERSION=<version>
 printf 'v%s\n' "${VERSION:?}" > ss_player/VERSION.txt
 ```
 
-Then date the version's heading in `CHANGELOG.md` as `## [X.Y.Z] - YYYY-MM-DD`, adding the heading if the version has none yet, and commit:
+Then date the version's heading in `CHANGELOG.md` as `## [X.Y.Z] - YYYY-MM-DD`, adding the heading if the version has none yet. Under the heading, put the line the next block prints, which names the SpriteStudio-SDK release the add-on ships. The Release notes carry it from there, and the CLI page sends CI users to that release for `ssconverter-cli`, since only a `.ssab` of the schema the add-on's runtime reads loads.
+
+```bash
+SDK=$(tr -d '[:space:]' < scripts/SDK_VERSION.txt) && echo "Built on [SpriteStudio-SDK ${SDK:?}](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/${SDK:?})."
+```
+
+Then commit:
 
 ```bash
 git add ss_player/VERSION.txt CHANGELOG.md
@@ -72,7 +78,7 @@ git push origin "${BRANCH:?}" &&
 gh run watch "${RUN:?}" --exit-status
 ```
 
-A run from a `release/` branch or a `v*` tag needs the signing secrets: without one, the macOS or iOS job fails at its first step and names what is missing. No change on the branch fixes that: the organization's signing secrets are not reaching this repository. An organization owner decides which repositories they reach, and on GitHub Free they cannot reach a private one. Dispatch again once they do; in step 5, delete the draft first. A run from any other branch skips signing or notarization instead, says so in the log, and passes.
+A run from a `release/` branch or a `v*` tag needs the signing secrets: without one, the macOS or iOS job fails at its first step and names what is missing. No change on the branch fixes that: the organization's signing secrets are not reaching this repository. An organization owner decides which repositories they reach. Dispatch again once they do; in step 5, delete the draft first. A run from any other branch skips signing or notarization instead, says so in the log, and passes.
 
 One thing no CI runs, so run it on the branch: the headless test suite (the Test section of [CONTRIBUTING.md](./CONTRIBUTING.md)). It needs no person once the toolchain is in place, but its verdict is its `RESULT` line, the marker after it and its `ENGINE` line, not its exit code.
 
@@ -128,9 +134,9 @@ gh run watch "${RUN:?}" --exit-status
 
 ### 6. Publish
 
-**A person runs this step**: the notes are a judgment, and a published Release is permanent. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) page, check that the add-on zip and `SHA256SUMS` are attached, edit the notes, and **Publish release** as the draft is marked: `scripts/release-channel.sh` made it a pre-release when a full release is already tagged, and left it to become Latest otherwise. Only a Release that becomes Latest deploys the site.
+**A person runs this step**: the notes are a judgment, and a published Release is permanent. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) page, check that the add-on zip and `SHA256SUMS` are attached, edit the notes, and **Publish release** as the draft is marked: `scripts/release-channel.sh` made it a pre-release when a full release is already tagged, and left it to become Latest otherwise. Only a Release that becomes Latest deploys the site. Whatever the notes become, keep the changelog's line naming the SpriteStudio-SDK release: the CLI page sends CI users to it.
 
-Publishing also starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForGodot/). Watch the run through, then open the site; the block waits up to a minute for the run, which appears a few seconds after the Release is published. A failed run leaves the Release published and the site as it was. Once the cause is fixed, re-run it with `gh run rerun <run-id>`, the run the block watched; a re-run builds the same tag.
+Publishing also starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForGodot/) and, at `demo/`, the Web demo it exports with the Release's add-on zip. Watch the run through, then open the site and the demo; the block waits up to a minute for the run, which appears a few seconds after the Release is published. A failed run leaves the Release published and the site as it was. Once the cause is fixed, re-run it with `gh run rerun <run-id>`, the run the block watched; a re-run builds the same tag.
 
 ```bash
 git fetch origin --tags
@@ -274,7 +280,13 @@ VERSION=<version>
 printf 'v%s\n' "${VERSION:?}" > ss_player/VERSION.txt
 ```
 
-続けて `CHANGELOG.md` のそのバージョンの見出しに日付を入れ、`## [X.Y.Z] - YYYY-MM-DD` とします。そのバージョンの見出しがまだ無ければ足します。そのあとコミットします。
+続けて `CHANGELOG.md` のそのバージョンの見出しに日付を入れ、`## [X.Y.Z] - YYYY-MM-DD` とします。そのバージョンの見出しがまだ無ければ足します。見出しの下には、次のブロックが出力する行を置きます。アドオンが同梱する SpriteStudio-SDK のリリースを示す行です。Release のノートはここからこの行を引き継ぎ、CLI のページは CI の利用者をそのリリースの `ssconverter-cli` へ案内します。アドオンのランタイムが読むスキーマの `.ssab` しか読み込めないためです。
+
+```bash
+SDK=$(tr -d '[:space:]' < scripts/SDK_VERSION.txt) && echo "Built on [SpriteStudio-SDK ${SDK:?}](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/${SDK:?})."
+```
+
+そのあとコミットします。
 
 ```bash
 git add ss_player/VERSION.txt CHANGELOG.md
@@ -300,7 +312,7 @@ git push origin "${BRANCH:?}" &&
 gh run watch "${RUN:?}" --exit-status
 ```
 
-`release/` ブランチや `v*` タグからの実行には署名の Secret が必要です。欠けていると、macOS か iOS のジョブが最初のステップで失敗し、足りない Secret の名前を出します。ブランチをどう変えてもこれは直りません。組織の署名用 Secret がこのリポジトリに届いていません。どのリポジトリに届けるかは組織のオーナーが決めますが、GitHub Free では private のリポジトリには届けられません。届くようになったら実行し直してください。手順 5 では先に下書きを消します。ほかのブランチからの実行では、署名や公証を飛ばし、その旨をログに出して成功します。
+`release/` ブランチや `v*` タグからの実行には署名の Secret が必要です。欠けていると、macOS か iOS のジョブが最初のステップで失敗し、足りない Secret の名前を出します。ブランチをどう変えてもこれは直りません。組織の署名用 Secret がこのリポジトリに届いていません。どのリポジトリに届けるかは組織のオーナーが決めます。届くようになったら実行し直してください。手順 5 では先に下書きを消します。ほかのブランチからの実行では、署名や公証を飛ばし、その旨をログに出して成功します。
 
 どの CI も実行しないものが 1 つあるので、ブランチ上で実行してください。ヘッドレスのテストスイート（[CONTRIBUTING.md](./CONTRIBUTING.md) のテストの節）です。ツールチェーンが揃っていれば人の手は要りませんが、判定は終了コードではなく、`RESULT` の行、その後のマーカー、`ENGINE` の行で行います。
 
@@ -356,9 +368,9 @@ gh run watch "${RUN:?}" --exit-status
 
 ### 6. 公開
 
-**この手順は人が行います。** リリースノートの中身は判断が要り、公開した Release は取り消せないためです。[Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) ページで下書きを開き、アドオンの zip と `SHA256SUMS` が添付されていることを確かめ、リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、正式版のタグがすでにあれば pre-release にし、なければ Latest になるようにしてあります。サイトをデプロイするのは Latest になる Release だけです。
+**この手順は人が行います。** リリースノートの中身は判断が要り、公開した Release は取り消せないためです。[Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) ページで下書きを開き、アドオンの zip と `SHA256SUMS` が添付されていることを確かめ、リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、正式版のタグがすでにあれば pre-release にし、なければ Latest になるようにしてあります。サイトをデプロイするのは Latest になる Release だけです。ノートをどう書き換えても、SpriteStudio-SDK のリリースを示す CHANGELOG の行は残します。CLI のページが CI の利用者をそこへ案内しているためです。
 
-公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForGodot/) をデプロイします。run を最後まで見届けてから、サイトを開いて確かめます。run は Release の公開から数秒遅れて出るので、ブロックは最大 1 分待ちます。run が失敗しても Release は公開されたままで、サイトは元のまま残ります。原因を直したら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。再実行は同じタグをビルドします。
+公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForGodot/) と、Release のアドオンの zip で書き出した Web デモ（`demo/`）をデプロイします。run を最後まで見届けてから、サイトとデモを開いて確かめます。run は Release の公開から数秒遅れて出るので、ブロックは最大 1 分待ちます。run が失敗しても Release は公開されたままで、サイトは元のまま残ります。原因を直したら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。再実行は同じタグをビルドします。
 
 ```bash
 git fetch origin --tags
