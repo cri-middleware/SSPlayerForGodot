@@ -297,6 +297,8 @@ enum **TrackSync**:
 
 The SpriteStudio animation resource (`.ssab`) to play.
 
+Assigning a resource keeps [`current_animation`](#current_animation) when the resource has an animation of that name, and otherwise selects the resource's first animation. The two can therefore be set in either order, and packs that share animation names can be swapped without losing the selection.
+
 ### current\_animation
 
 [String](https://docs.godotengine.org/en/4.7/classes/class_string.html) **current\_animation** = `""`

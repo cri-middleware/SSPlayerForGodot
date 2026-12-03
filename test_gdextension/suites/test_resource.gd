@@ -315,6 +315,36 @@ func test_a_copy_of_a_pack_carries_its_bytes() -> void:
 	eq(copy.get_animation_names(), res.get_animation_names(), "with the same animations")
 
 
+## A tool that writes properties in the order it was handed them may set
+## `current_animation` before `ssab`; the name waits for a pack that has it.
+func test_a_name_set_before_the_pack_is_kept_when_the_pack_has_it() -> void:
+	var p := make_player()
+	p.current_animation = "walk"
+	p.ssab = load(RINGO)
+	eq(p.get_current_animation(), "walk", "the name set first")
+	var direct := make_player(RINGO)
+	direct.set_animation("walk")
+	eq(p.get_total_frames(), direct.get_total_frames(), "and it is the one set up")
+
+
+## The rule AnimatedSprite2D keeps for its SpriteFrames: a pack that has the
+## animation keeps it, one that does not selects its own first.
+func test_a_swap_keeps_an_animation_the_new_pack_also_has() -> void:
+	var p := make_player(RINGO)
+	p.set_animation("walk")
+	var second := SSABResource.new()
+	eq(second.load_from_file(RINGO), OK, "a second Ringo")
+	p.ssab = second
+	eq(p.get_current_animation(), "walk", "kept across the swap")
+
+
+func test_a_swap_to_a_pack_without_the_animation_selects_its_first() -> void:
+	var p := make_player(RINGO)
+	p.set_animation("walk")
+	p.ssab = load(BASIC)
+	eq(p.get_current_animation(), load(BASIC).get_animation_names()[0], "the new pack's first")
+
+
 ## The editor reloads a pack changed on disk into the object already loaded,
 ## through its storage properties, and `CACHE_MODE_REPLACE` takes the same path:
 ## whatever holds the pack sees the new bytes without being handed a new pack.

@@ -689,6 +689,7 @@
 	<members>
 		<member name="ssab" type="SSABResource" setter="set_ssab_resource" getter="get_ssab_resource">
 			The SpriteStudio animation resource ([code].ssab[/code]) to play.
+			Assigning a resource keeps [member current_animation] when the resource has an animation of that name, and otherwise selects the resource's first animation. The two can therefore be set in either order, and packs that share animation names can be swapped without losing the selection.
 		</member>
 		<member name="current_animation" type="String" setter="set_animation" getter="get_current_animation" default="&quot;&quot;">
 			Name of the animation to play, chosen from the animations contained in [member ssab].

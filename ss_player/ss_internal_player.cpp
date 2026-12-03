@@ -349,6 +349,12 @@ void warn_mask_writers_dropped() {
 } // namespace
 
 void SsInternalPlayer::setSSABResource(const Ref<SSABResource>& ssabRes) {
+    // The animation asked for stays when the new pack has one of that name, as
+    // AnimatedSprite2D keeps its SpriteFrames' animation: otherwise setting
+    // `current_animation` before `ssab` -- a tool writing properties in the
+    // order it was given them -- silently lands on the first animation, and a
+    // swap between packs that share names loses the clip.
+    const String asked = _strAnimationSelected;
     _ssabRes = ssabRes;
     _strAnimationSelected = "";
     _animationSelectedHash = 0;
@@ -364,7 +370,9 @@ void SsInternalPlayer::setSSABResource(const Ref<SSABResource>& ssabRes) {
             _ssabRes = Ref<SSABResource>();
         } else {
             auto vecAnimeName = _ssabRes->get_animation_names();
-            if (vecAnimeName.size() > 0) {
+            if (!asked.is_empty() && vecAnimeName.has(asked)) {
+                _strAnimationSelected = asked;
+            } else if (vecAnimeName.size() > 0) {
                 _strAnimationSelected = vecAnimeName[0];
             }
             _loadTextures(_ssabRes);
@@ -838,18 +846,9 @@ void SsInternalPlayer::onSSABReloaded() {
     const bool pausing = ss_runtime_is_pausing(runtime_ctx);
     const float frame = ss_runtime_get_frame_no(runtime_ctx);
 
+    // Keeps prev_anim when the new bytes still have it.
     Ref<SSABResource> current = _ssabRes;
     setSSABResource(current);
-
-    if (!prev_anim.is_empty() && _ssabRes.is_valid()) {
-        auto names = _ssabRes->get_animation_names();
-        for (int i = 0; i < names.size(); i++) {
-            if (names[i] == prev_anim) {
-                setAnimation(prev_anim);
-                break;
-            }
-        }
-    }
 
     ss_runtime_set_loop_count(runtime_ctx, loop);
     if (!_currentAnimationData || _strAnimationSelected != prev_anim) return;
