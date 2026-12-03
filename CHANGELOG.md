@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Assigning `ssab` keeps `current_animation` when the new pack has it.** Assigning a pack
+  used to select its first animation every time, so a `current_animation` set before `ssab`
+  was lost without a word, and a swap between packs that share animation names reset the
+  selection. A pack without the name still selects its first animation, as `AnimatedSprite2D`
+  does with its `SpriteFrames`.
+- **A wrong animation name is answered with the right ones.** The error for a name the pack
+  does not have, and the warning when `crossfade()`, `set_track_animation()` or
+  `add_track_source()` refuses one, now end with the animations the pack has.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 Built on [SpriteStudio-SDK v7.0.0-beta.1](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/v7.0.0-beta.1).

@@ -170,6 +170,10 @@ public:
     void setAnimation(const String& p_name);
     void setAnimationByHash(uint32_t p_hash);
     String getCurrentAnimation() const { return _strAnimationSelected; }
+    // The bound SSAB's animation names, each quoted, comma-separated; empty with
+    // no SSAB. A message about a wrong name ends with it, because the reader may
+    // have no dropdown to look the right one up in.
+    String quotedAnimationNames() const;
     // Cached AnimationData* for the currently selected animation. Null until
     // setAnimation+_fetchAnimation succeed; lets callers skip a redundant
     // name->AnimationData lookup in their own binary.
