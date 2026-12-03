@@ -263,7 +263,9 @@ String SpriteStudioPlayer2D::_no_part(int p_index) const {
 }
 
 String SpriteStudioPlayer2D::_no_animation(const String& p_name) const {
-    return get_animation_names().has(p_name) ? String() : String("the SSAB has no such animation");
+    if (get_animation_names().has(p_name)) return String();
+    const String names = _internal->quotedAnimationNames();
+    return names.is_empty() ? String("the SSAB has no such animation") : vformat("the SSAB has no such animation; it has %s", names);
 }
 
 void SpriteStudioPlayer2D::_drawn_rect_changed() {

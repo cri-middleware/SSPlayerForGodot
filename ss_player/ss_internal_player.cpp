@@ -878,6 +878,16 @@ void SsInternalPlayer::setAnimation(const String& strName) {
     }
 }
 
+String SsInternalPlayer::quotedAnimationNames() const {
+    if (_ssabRes.is_null()) return String();
+    const PackedStringArray names = _ssabRes->get_animation_names();
+    PackedStringArray quoted;
+    for (int i = 0; i < names.size(); i++) {
+        quoted.push_back(vformat("\"%s\"", names[i]));
+    }
+    return String(", ").join(quoted);
+}
+
 void SsInternalPlayer::setAnimationByHash(uint32_t p_hash) {
     if (_animationSelectedHash == p_hash) {
         return;
@@ -4228,9 +4238,10 @@ void SsInternalPlayer::_fetchAnimation() {
         // stores the name before calling in here and returns early when it is
         // asked for the same one again, so a state machine re-asserting a typo
         // every frame logs a single line.
-        ERR_PRINT(vformat("[SS] %s has no animation %s.",
+        ERR_PRINT(vformat("[SS] %s has no animation %s. It has %s.",
                           ssab_label(_ssabRes),
-                          animation_label(_strAnimationSelected, _animationSelectedHash)));
+                          animation_label(_strAnimationSelected, _animationSelectedHash),
+                          quotedAnimationNames()));
         return;
     }
     _currentAnimationData = animation;

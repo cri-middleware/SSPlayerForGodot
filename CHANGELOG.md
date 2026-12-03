@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was lost without a word, and a swap between packs that share animation names reset the
   selection. A pack without the name still selects its first animation, as `AnimatedSprite2D`
   does with its `SpriteFrames`.
+- **A wrong animation name is answered with the right ones.** The error for a name the pack
+  does not have, and the warning when `crossfade()`, `set_track_animation()` or
+  `add_track_source()` refuses one, now end with the animations the pack has.
 
 ## [7.0.0-beta.2] - 2026-12-02
 
