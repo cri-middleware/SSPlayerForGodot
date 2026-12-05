@@ -30,8 +30,9 @@ jobs:
   # A Release deploys the site only when it becomes Latest
   # (scripts/release-channel.sh, read from the default branch): a pre-release
   # once its package has a full release, or a patch to an earlier line, leaves
-  # the site as it is. A dispatch deploys from a tag, and refuses a branch such
-  # as develop.
+  # the site as it is. A dispatch deploys from a tag or from main, and refuses any
+  # other branch such as develop. main moves only by release merges and by
+  # documentation fixes picked onto it, so it never runs ahead of a release.
   channel:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -49,12 +50,12 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" != release ]; then
             case "$GITHUB_REF" in
-              refs/tags/*)
+              refs/tags/* | refs/heads/main)
                 echo "deploy=true" >> "$GITHUB_OUTPUT"
                 exit 0
                 ;;
             esac
-            echo "::error::a dispatch deploys from a tag, and ${GITHUB_REF_NAME} is a branch"
+            echo "::error::a dispatch deploys from a tag or main, and ${GITHUB_REF_NAME} is neither"
             exit 1
           fi
           channel="$(./scripts/release-channel.sh "$TAG")"
@@ -105,6 +106,23 @@ jobs:
       - name: Install dependencies
         run: ./scripts/prepare-docs.sh
 
+      # A Release or a dispatch from a tag names its own Release. A dispatch from main
+      # takes the newest release tag main carries: a documentation fix picked onto main
+      # leaves the add-on that release's users download as it is.
+      - name: Name the Release the demo is exported with
+        id: release
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            git fetch -q --unshallow --tags origin
+            tag="$(git describe --tags --abbrev=0 --match 'v*')"
+          else
+            tag="${RELEASE_TAG:-$GITHUB_REF_NAME}"
+          fi
+          echo "::notice::the demo is exported with the ${tag} Release"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       # scripts/build-pages.sh is the tree this job uploads: the two locale builds, then
       # the Web demo into site/demo. Running it here is what keeps CI and the local
       # build from drifting apart, and it is the same command in every repository in the
@@ -119,15 +137,14 @@ jobs:
       # aborts rather than deploying a site with a dead link.
       #
       # The demo is exported with the addon zip of the Release being deployed (tag=), so
-      # it is what that release's users download. A dispatch runs from a tag, which the
-      # channel job has already insisted on, and takes that tag's Release.
+      # it is what that release's users download.
       #
       # Every option is spelled out rather than left to the script's defaults: they are
       # chosen for a working tree, and a publish should not change because one of them did.
       - name: Build the Pages tree (docs both locales, strict validation, Web demo)
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          TAG: ${{ steps.release.outputs.tag }}
         run: ./scripts/build-pages.sh prepare=no serve=no demo=yes "tag=$TAG"
 
       - name: Upload Pages artifact
