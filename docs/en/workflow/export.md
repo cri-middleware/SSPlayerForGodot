@@ -1,6 +1,6 @@
 # 📦 Exporting Your Project
 
-Once your scene plays correctly in the editor, you export it like any other Godot project (**Project → Export…**). SpriteStudio Player for Godot runs in exported builds for the platforms listed under [Limitations & Scope → Platforms & Export](../limitations.md#platforms--export). There are only a few plugin-specific points to know.
+Once your scene plays correctly in the editor, you export it like any other Godot project (**Project → Export…**). SpriteStudio Player for Godot runs in exported builds for the platforms marked ✅ in [Supported Platforms](../setup/install.md#supported-platforms). There are only a few plugin-specific points to know.
 
 > [!NOTE]
 > **A `.ssab` carries its images, audio and Instance targets as dependencies**, so the dependency-based export modes such as "Export selected scenes (and dependencies)" ship them too. A `.ssab` that only a script loads by path is the exception: nothing references it, so select it too or add it to the include filter. What can still leave the rest out is an exclude filter; see [Generated Assets and Packs](generated_assets.md#choosing-an-export-mode).

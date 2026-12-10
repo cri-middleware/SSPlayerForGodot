@@ -53,6 +53,7 @@
 
 - **Godot Engine**: 4.7 以降。
 - **SpriteStudio**: SpriteStudio 7.6 以上で作成されたプロジェクト。
+- **プラットフォーム**: [対応プラットフォーム](setup/install.md#対応プラットフォーム) を参照してください。
 
 ## 関連リポジトリ
 

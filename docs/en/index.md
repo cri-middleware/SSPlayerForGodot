@@ -58,6 +58,7 @@ Drag a `.sspj` onto the **SS Importer** dock, then drop the converted `.ssab` in
 
 - **Godot Engine**: 4.7 or later.
 - **SpriteStudio**: projects authored in SpriteStudio 7.6 or later.
+- **Platforms**: see [Supported Platforms](setup/install.md#supported-platforms).
 
 ## Related Repositories
 

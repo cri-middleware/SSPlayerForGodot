@@ -2,12 +2,28 @@
 
 SpriteStudio Player for Godot を使い始めるための手順です。
 
+## 対応プラットフォーム
+
+| プラットフォーム | 対応 | 備考 |
+|---|---|---|
+| Windows | ✅ | x86_64 |
+| macOS | ✅ | Apple シリコンと Intel（universal ビルド） |
+| Linux | ✅ | x86_64。Ubuntu 24.04 以降相当の glibc が必要 |
+| Android | ✅ | `arm64-v8a`・`armeabi-v7a`・`x86_64` |
+| iOS | ✅ | 実機とシミュレータ。macOS と Xcode が必要 |
+| Web | ✅ | シングルスレッド。SIMD が必須（[詳細](../limitations.md#web-wasm)） |
+| Nintendo Switch / Nintendo Switch 2 | 順次対応予定 | |
+| PlayStation 5 | 順次対応予定 | |
+| Xbox Series X\|S | 順次対応予定 | |
+
+コンソール向けは公開の Release に含まれません。対応前のプラットフォームも含め、[お問い合わせフォーム](https://www.webtech.co.jp/help/ja/spritestudio7/inquiries/ssplayer_tool/)からご相談ください。
+
 ## A. SpriteStudio Player for Godot の GDExtension を利用する (推奨)
 
 ビルド作業なしでプラグインを利用できる最短の手順です。
 
 1. [公式サイト](https://godotengine.org/download/) より 4.7 以降の Godot Engine をダウンロードします。
-2. [SSPlayerForGodot の最新の Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) を開き、**Assets** から `ssplayer-godot-extension-4.7.zip` をダウンロードします。Windows・macOS・Linux・Android・iOS・Web 向けのバイナリが 1 つの ZIP に入っています（[詳細](../limitations.md#プラットフォームとエクスポート)）。
+2. [SSPlayerForGodot の最新の Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) を開き、**Assets** から `ssplayer-godot-extension-4.7.zip` をダウンロードします。[上の表](#対応プラットフォーム)で ✅ の付いた全プラットフォーム向けのバイナリが 1 つの ZIP に入っています。
 3. ダウンロードした ZIP を解凍し、中にある `addons` フォルダをそのまま Godot プロジェクトのルートディレクトリにコピーします。
 
     ```
