@@ -2,12 +2,28 @@
 
 Steps for getting started with SpriteStudio Player for Godot.
 
+## Supported Platforms
+
+| Platform | Support | Notes |
+|---|---|---|
+| Windows | ✅ | x86_64 |
+| macOS | ✅ | Apple silicon and Intel, in one universal build |
+| Linux | ✅ | x86_64; needs a glibc at least as new as Ubuntu 24.04's |
+| Android | ✅ | `arm64-v8a`, `armeabi-v7a` and `x86_64` |
+| iOS | ✅ | Device and simulator; exporting requires macOS and Xcode |
+| Web | ✅ | Single-threaded; needs WebAssembly SIMD ([details](../limitations.md#web-wasm)) |
+| Nintendo Switch / Nintendo Switch 2 | Planned | |
+| PlayStation 5 | Planned | |
+| Xbox Series X\|S | Planned | |
+
+Console builds are not part of the public release. To discuss a console, including one not yet supported, use the [inquiry form](https://www.webtech.co.jp/contact/en.html).
+
 ## A. Use the SpriteStudio Player for Godot GDExtension (Recommended)
 
 The shortest path to using the plugin without any build work.
 
 1. Download Godot Engine 4.7 or later from the [official site](https://godotengine.org/download/).
-2. Open the [latest SSPlayerForGodot Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) and download `ssplayer-godot-extension-4.7.zip` from its **Assets**. The one ZIP carries the binaries for Windows, macOS, Linux, Android, iOS and Web ([details](../limitations.md#platforms--export)).
+2. Open the [latest SSPlayerForGodot Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) and download `ssplayer-godot-extension-4.7.zip` from its **Assets**. The one ZIP carries the binaries for every platform marked ✅ [above](#supported-platforms).
 3. Extract the ZIP and copy the `addons` folder it contains into your Godot project root directory.
 
     ```

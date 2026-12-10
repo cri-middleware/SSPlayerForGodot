@@ -37,7 +37,7 @@ plugins:
       sections:
         Player の使い方:
           - index.md: "この Player の概要、ブラウザで動くデモと始めるのに使えるサンプルデータ、主な機能、対応する Godot Engine と SpriteStudio のバージョン、関連リポジトリ。"
-          - setup/install.md: "リリースの ZIP から GDExtension を導入する手順。`addons` フォルダをプロジェクトのルートにコピーしてエディタを再起動し、`.ssab` を持っているかどうかで次のページへ進む。カスタムモジュール版はビルドガイドにある。"
+          - setup/install.md: "対応プラットフォームの表と、リリースの ZIP から GDExtension を導入する手順。`addons` フォルダをプロジェクトのルートにコピーしてエディタを再起動し、`.ssab` を持っているかどうかで次のページへ進む。カスタムモジュール版はビルドガイドにある。"
           - workflow/usage_asset_pipeline.md: "`.sspj` を SS Importer ドックにドロップして変換する初回の手順（出力先は `res://ssab_generated`）と、そのあとの往復。**Open SSPJ** で SpriteStudio を開いて編集し、**Reconvert** で戻す。ファイルシステムドックの右クリックメニューからもできる。チーム開発での `.ssplayer_sources.cfg` の共有、移動した `.sspj` の再リンク、Linux では Open SSPJ が出ないこと。"
           - workflow/usage_basic.md: "`.ssab` をシーンに置いて再生する手順。2D ビューへのドラッグ＆ドロップ、または `SpriteStudioPlayer2D` を追加して `Ssab` を設定する方法、主なインスペクタープロパティ（`Current Animation`、`Autoplay`、`Loop Count`、`Speed Scale`）、下部パネルでのプレビューとショートカット、マスクパーツへの対応。"
           - workflow/script_playback.md: "GDScript から再生する方法。`res://ssab_generated/<プロジェクト名>/` のパスから `.ssab` を読み込むこと、`set_ssab_resource()`・`set_animation()`・`play()`、スクリプトでノードを追加すること、既定で止まるまでループすること、`animation_finished` を `await` して再生し終わったら処理をすること（使い捨ての演出を消すなど）、`pause()`・`resume()`・`stop()` と 3 つの再生状態、アニメーション切り替えで残る設定。"
@@ -53,7 +53,7 @@ plugins:
           - workflow/tips.md: "`Frame Skip Enabled` と `Sub Frame Enabled`、`advance(delta)` で自分で進める `Manual` モード、`VisibleOnScreenEnabler2D` と `get_canvas_rect()` による画面外のプレイヤーの省略、パーツ単位のアドオンシェーダ（`ss-sepia`、`ss-hsb`、`ss-outline` など）と描画コスト、`CanvasGroup` によるアニメーション全体へのシェーダ、SSQB のシーケンスが再生されない理由。"
           - api/index.md: "やりたいことから使うメンバーを引く索引。クラスリファレンスへのリンク付き。再生、イベント、パーツとキャンバス、パーツの上書きとテクスチャの差し替え、モーションブレンド、サウンド、ボタン、プレイヤーなしでのリソースの扱い。"
           - troubleshooting.md: "原因別の構成。「新規ノードを作成」の一覧にノードが無い、何も描画されない（存在しないアニメーション名、不正な `.ssab`、テクスチャが無い、画面外）、特定のパーツだけ欠ける、再生の挙動がおかしい（`animation_finished` が来ない、上書きが反映されない、シーク後にイベントが飛ぶ）、音が鳴らない、エディタ連携が動かない、Web エクスポートのエラー。"
-          - limitations.md: "対応していないもの、一部だけ対応しているもの。テキストパーツと 9 スライスパーツ、Mix にフォールバックする合成モード、96 個までのマスク、`Sprite2D` との違い（2D エディタでの選択、ノードのマテリアル）、プラットフォームごとの注意、Web（シングルスレッド、SIMD、Extensions Support）、シークと逆再生の制約。全 Player に共通する制約はポータルにある。"
+          - limitations.md: "対応していないもの、一部だけ対応しているもの。テキストパーツと 9 スライスパーツ、Mix にフォールバックする合成モード、96 個までのマスク、`Sprite2D` との違い（2D エディタでの選択、ノードのマテリアル）、Web（シングルスレッド、SIMD、Extensions Support）、シークと逆再生の制約。全 Player に共通する制約はポータルにある。"
           - migration_from_v1.md: "v1.x からの移行。`.sspj` をプロジェクトの外へ出して `.ssab` に変換すること、`GdNodeSsPlayer` から `SpriteStudioPlayer2D` への置き換え、`set_loop()` から `set_loop_count()` への変更、名前が変わった・廃止されたメソッド、変わったシグナル。"
         クラスリファレンス（英語）:
           - api/reference/spritestudioplayer2d.md: "再生ノードのプロパティ・メソッド・シグナル・列挙型のすべて。エディタのヘルプと同じ英語の本文。再生、再生区間とラベル、パーツの参照と上書き、トラックとクロスフェード、シグナルと payload のキー、サウンド。"
