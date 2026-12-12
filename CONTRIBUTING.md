@@ -38,7 +38,8 @@ If you find a bug, please use the provided Issue Templates. Include:
 1. Fork the repository and create your branch from `develop`.
 2. Ensure your code follows the existing style and Godot conventions. A script and its `.ps1` twin change together.
 3. Test your changes locally with `scripts/run-tests.sh` (see Test below) and by running the sample projects in the `examples/` directory. CI only compiles; it runs neither.
-4. Submit a Pull Request targeting the `develop` branch with a clear description of the changes.
+4. Note what users will notice — a fix, a new feature, a change in behaviour, a dependency the release ships — under `## [Unreleased]` in `CHANGELOG.md`, adding the heading if there is none. A release gives that section its version and date.
+5. Submit a Pull Request targeting the `develop` branch with a clear description of the changes.
 
 ## Development Environment
 
@@ -155,7 +156,8 @@ Godot Engineとのネイティブな統合と高いパフォーマンスを維�
 1. リポジトリをフォークし、`develop` ブランチから作業用ブランチを作成してください。
 2. 既存のGodot C++規約に従ってコードを記述してください。スクリプトとその `.ps1` 版は一緒に変更してください。
 3. `scripts/run-tests.sh`（下の「テスト」を参照）と、`examples/` ディレクトリ内のサンプルプロジェクトの実行で、手元で動作確認を行ってください。CI はコンパイルするだけで、どちらも実行しません。
-4. `develop` ブランチに向けて、変更内容を明確に記載したプルリクエストを送信してください。
+4. 利用者に見える変更（修正・機能の追加・挙動の変更・リリースに含まれる依存の更新）は、`CHANGELOG.md` の `## [Unreleased]` に書いてください。見出しが無ければ足してください。リリースのときに、その節に版と日付が付きます。
+5. `develop` ブランチに向けて、変更内容を明確に記載したプルリクエストを送信してください。
 
 ## 開発環境のセットアップ
 
