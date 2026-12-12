@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A wrong animation name is answered with the right ones.** The error for a name the pack
   does not have, and the warning when `crossfade()`, `set_track_animation()` or
   `add_track_source()` refuses one, now end with the animations the pack has.
+- **The FlatBuffers headers are 26.12.11, up from 25.12.19.** A source build takes them from the
+  `ss_player/flatbuffers` submodule, and `ss_player/format/` checks their version at compile
+  time: after pulling, run `git submodule update --init ss_player/flatbuffers`. How a `.ssab` is
+  read and drawn does not change.
 
 ## [7.0.0-beta.2] - 2026-12-02
 
