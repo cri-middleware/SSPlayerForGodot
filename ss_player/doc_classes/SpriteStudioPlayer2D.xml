@@ -37,6 +37,7 @@
 			<return type="void" />
 			<description>
 				Holds playback where it stands, keeping the current frame. Idempotent: pausing an already-paused animation leaves it paused. A held animation is still considered playing ([method is_playing] returns [code]true[/code]) - a pause is a hold, not a stop - so [method is_pausing] is what detects it. Lift the hold with [method resume]; [method play] rewinds and cannot resume.
+				Independently played Instance and Effect parts are held with the animation: they move only while it plays.
 			</description>
 		</method>
 		<method name="resume">

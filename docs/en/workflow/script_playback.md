@@ -79,6 +79,8 @@ func _process(_delta: float) -> void:
 >
 > **`play()` is not a resume.** It rewinds to the start of the section and re-arms the loop counter. Lift a hold with `resume()`, and carry on from a stop with `play(get_frame_no())`.
 
+Independently played Instance and Effect parts move only while the animation plays. `pause()`, `stop()` and the end of the last loop hold them where they are; `resume()` carries them on, and `play()` starts them over.
+
 > [!NOTE]
 > **What an animation change keeps.** Everything you set: `Loop Count`, `Speed Scale`, `Frame Skip Enabled`, `Sub Frame Enabled`, a `frame_rate` override, and the playback **direction and style** all survive `set_animation()`. Only the **playback section** resets, to the new clip's own range.
 >

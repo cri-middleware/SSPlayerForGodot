@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Independently played Instance and Effect parts move only while the animation plays.** They kept
+  running under `pause()`, and after track 0 had ended while another track or a fade played on. Now
+  they hold where they are, as they already did under `stop()` and at the end of the last loop;
+  `resume()` carries them on and `play()` starts them over.
 - **Assigning `ssab` keeps `current_animation` when the new pack has it.** Assigning a pack
   used to select its first animation every time, so a `current_animation` set before `ssab`
   was lost without a word, and a swap between packs that share animation names reset the

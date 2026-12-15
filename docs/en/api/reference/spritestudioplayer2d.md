@@ -490,6 +490,8 @@ void **pause**()
 
 Holds playback where it stands, keeping the current frame. Idempotent: pausing an already-paused animation leaves it paused. A held animation is still considered playing ([`is_playing()`](#is_playing) returns `true`) - a pause is a hold, not a stop - so [`is_pausing()`](#is_pausing) is what detects it. Lift the hold with [`resume()`](#resume); [`play()`](#play) rewinds and cannot resume.
 
+Independently played Instance and Effect parts are held with the animation: they move only while it plays.
+
 ### resume
 
 void **resume**()

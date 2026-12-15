@@ -246,7 +246,7 @@ public:
     // Per-tick update (in seconds; the host typically passes
     // `process_delta_time`). No-op in instance-child mode, and for a stopped
     // animation that has not used the track stack. A pause is the runtime's to
-    // hold, so a paused player still ticks.
+    // hold, so a paused player still ticks, but hands its children no time.
     void update(float delta_seconds);
 
     // Transform / visibility / modulate on the root canvas item. The Node2D
@@ -1220,8 +1220,9 @@ private:
     // (those children run their own controller via `ss_runtime_update`
     // rather than being seeked deterministically from `parent_frame_no`).
     // Pass 0 from non-tick callers (`setFrameNo`, `setSubFrameEnabled`,
-    // `_fetchAnimation`) — synced children still update via parent-frame
-    // seek; independent children stay where they are.
+    // `_fetchAnimation`), and from a tick on which the top animation is not
+    // playing — synced children still update via parent-frame seek;
+    // independent children stay where they are.
     //
     // `parent_looped` re-arms transition detection. When the parent's
     // controller wraps (`ss_runtime_just_looped` true) the same EventInstance
