@@ -122,6 +122,23 @@ func test_stop_ends_playback_without_rewinding() -> void:
 	near(player.get_frame_no(), reached, "stop() does not rewind")
 
 
+## `play()` rewinds, and what it rewinds to is drawn whatever is called right
+## after it. Holding or ending playback leaves no later step to bring it in.
+func test_play_shows_its_first_frame_even_when_held_or_stopped_at_once() -> void:
+	for call in ["pause", "stop"]:
+		player.set_frame_no(0.0)
+		var first: Transform2D = player.get_part_transform("POS_XYZ")
+		player.play()
+		for i in 5:
+			player.advance(dt)
+		ne(player.get_part_transform("POS_XYZ"), first, "the part has moved by frame 5")
+		player.play()
+		player.call(call)
+		player.advance(dt)
+		near(player.get_frame_no(), 0.0, "play() then %s(): the head is at the start" % call)
+		eq(player.get_part_transform("POS_XYZ"), first, "play() then %s(): and the part is drawn there" % call)
+
+
 func test_the_head_can_be_placed_by_hand() -> void:
 	player.set_frame_no(7.0)
 	near(player.get_frame_no(), 7.0, "set_frame_no")

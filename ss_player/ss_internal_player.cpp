@@ -918,6 +918,10 @@ void SsInternalPlayer::play(float p_start_frame) {
     // key" memory, otherwise a re-played animation would debounce an already-
     // fired independent effect/instance as the same key and never re-fire it.
     _reset_slots_playback_state();
+    // The next update has to draw where that leaves them. Held at once, or on
+    // the start frame already, the frame number would not ask for it, and a
+    // player stopped at once does not step at all.
+    _overrides_dirty = true;
     // play() starts from its own frame, whose keys do sound, so a seek made before it is dropped.
     _seek_pending = false;
     _stopped_seek_reported_frame = -1;

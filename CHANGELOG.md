@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   time: after pulling, run `git submodule update --init ss_player/flatbuffers`. How a `.ssab` is
   read and drawn does not change.
 
+### Fixed
+- **`play()` shows its first frame when `pause()` or `stop()` follows at once.** After `stop()` the
+  node kept the picture from before `play()`, though `frame_no` had moved to the start. After
+  `pause()`, the Instance and Effect parts did when the animation already stood on its first frame.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 Built on [SpriteStudio-SDK v7.0.0-beta.1](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/v7.0.0-beta.1).

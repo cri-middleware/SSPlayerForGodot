@@ -583,11 +583,12 @@ private:
     float previous_frame_no = -1.0f;
     bool _sub_frame_enabled = false;
     bool _parent_driven = false;
-    // An override was set or cleared since the last draw. Every redraw path
-    // dedups on the draw frame, which an override does not move — and a
-    // stopped player's frame never moves at all — so without this the change
-    // sits in the runtime, unseen, until playback happens to step. Cleared by
-    // `_drawAnimation`, which both the owner's and the child's path go through.
+    // An override was set or cleared, or play() started the slots over, since
+    // the last draw. Every redraw path dedups on the draw frame, which neither
+    // has to move — and a stopped player's frame never moves at all — so without
+    // this the change sits in the runtime, unseen, until playback happens to
+    // step. Cleared by `_drawAnimation`, which both the owner's and the child's
+    // path go through.
     bool _overrides_dirty = false;
     bool _mixing_applied(bool p_ok);
     // For the calls the node reports: a reason nothing takes would stay behind and
