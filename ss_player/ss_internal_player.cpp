@@ -1214,6 +1214,14 @@ void SsInternalPlayer::update(float delta_seconds) {
     // the tick it turns true, which a stopped track 0 under a running stack
     // would otherwise repeat every tick.
     const bool was_finished = ss_runtime_is_finished(runtime_ctx);
+    // The slots are handed elapsed time only while this animation plays: a slot
+    // moves an independent child by whatever it is handed, so holding the child
+    // with its parent is done here. Read before the update, so the tick the
+    // animation ends on still reaches the children. Only this top animation is
+    // asked, never a child, whose own end must not hold the grandchildren; and
+    // `is_playing` is track 0's, so an overlay that runs on after it does not
+    // keep the children moving.
+    const bool slots_run = ss_runtime_is_playing(runtime_ctx) && !ss_runtime_is_pausing(runtime_ctx);
     auto d = delta_seconds * 1000.0f;
     ss_runtime_update(runtime_ctx, d);
 
@@ -1254,11 +1262,12 @@ void SsInternalPlayer::update(float delta_seconds) {
     // So does a mask coverage waiting on the size class its last draw picked,
     // and a track stack in motion, whose overlays and fades move the pose while
     // track 0's frame stands still — unless a pause holds them all.
-    if (previous_frame_no == draw_frame && !_needs_continuous_update() && !_overrides_dirty
-        && !_mask_resize_pending
+    if (previous_frame_no == draw_frame && !(slots_run && _needs_continuous_update())
+        && !_overrides_dirty && !_mask_resize_pending
         && !(stack_in_motion && !ss_runtime_is_clock_pausing(runtime_ctx))) return;
 
-    _seek_and_redraw(frame_no, delta_seconds, was_looped && _animationSelectedHash == animation_before_handlers);
+    _seek_and_redraw(frame_no, slots_run ? delta_seconds : 0.0f,
+                     was_looped && _animationSelectedHash == animation_before_handlers);
 }
 
 void SsInternalPlayer::_report_stopped_seek() {
