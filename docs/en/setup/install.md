@@ -23,7 +23,7 @@ Console builds are not part of the public release. To discuss a console, includi
 The shortest path to using the plugin without any build work.
 
 1. Download Godot Engine 4.7 or later from the [official site](https://godotengine.org/download/).
-2. Open the [latest SSPlayerForGodot Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) and download `ssplayer-godot-extension-4.7.zip` from its **Assets**. The one ZIP carries the binaries for every platform marked ✅ [above](#supported-platforms).
+2. Download [`ssplayer-godot-extension-4.7.zip`](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest/download/ssplayer-godot-extension-4.7.zip) (a stable link to the latest release; [GitHub Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) has every version). The one ZIP carries the binaries for every platform marked ✅ [above](#supported-platforms).
 3. Extract the ZIP and copy the `addons` folder it contains into your Godot project root directory.
 
     ```

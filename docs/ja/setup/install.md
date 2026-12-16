@@ -23,7 +23,7 @@ SpriteStudio Player for Godot を使い始めるための手順です。
 ビルド作業なしでプラグインを利用できる最短の手順です。
 
 1. [公式サイト](https://godotengine.org/download/) より 4.7 以降の Godot Engine をダウンロードします。
-2. [SSPlayerForGodot の最新の Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) を開き、**Assets** から `ssplayer-godot-extension-4.7.zip` をダウンロードします。[上の表](#対応プラットフォーム)で ✅ の付いた全プラットフォーム向けのバイナリが 1 つの ZIP に入っています。
+2. [`ssplayer-godot-extension-4.7.zip`](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest/download/ssplayer-godot-extension-4.7.zip)（常に最新リリースを指す恒久リンク。すべての版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) にあります）をダウンロードします。[上の表](#対応プラットフォーム)で ✅ の付いた全プラットフォーム向けのバイナリが 1 つの ZIP に入っています。
 3. ダウンロードした ZIP を解凍し、中にある `addons` フォルダをそのまま Godot プロジェクトのルートディレクトリにコピーします。
 
     ```
