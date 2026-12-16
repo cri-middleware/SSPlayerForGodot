@@ -35,7 +35,7 @@ Everything after that (scripting, signals, per-part overrides) is the same path 
 
 You need Godot 4.7 or later from the [official site](https://godotengine.org/download/). Projects have to be authored in **SpriteStudio 7.6 or later**.
 
-1. **Install**: Open the [latest Release](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest) and download `ssplayer-godot-extension-4.7.zip` from its **Assets**. Extract it, copy its `addons` folder into your Godot project root, and restart the editor.
+1. **Install**: Download [`ssplayer-godot-extension-4.7.zip`](https://github.com/cri-middleware/SSPlayerForGodot/releases/latest/download/ssplayer-godot-extension-4.7.zip) (a stable link to the latest release; [GitHub Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) has every version). Extract it, copy its `addons` folder into your Godot project root, and restart the editor.
 2. **Import**: Drag your `.sspj` from your file manager onto the **SS Importer** dock. It is converted into a folder named after it under `res://ssab_generated/`, the dock's default output folder (see [Asset Import and Editor Integration](./docs/en/workflow/usage_asset_pipeline.md)).
 
    ```
