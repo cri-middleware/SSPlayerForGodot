@@ -575,6 +575,8 @@ void SsInternalPlayer::_track_zero_switched(const ss::format::AnimationData* p_a
     // parts, which every animation of it shares, so the running children carry
     // on under the new animation's keys.
     _currentAnimationData = p_animation;
+    // Laid on the track, it starts, and its start waits for the clock as play()'s does.
+    _start_unreported = true;
     if (_animationSelectedHash == p_animation->name_hash()) return;
     _animationSelectedHash = p_animation->name_hash();
     _strAnimationSelected = p_animation->name() ? String::utf8(p_animation->name()->c_str()) : String();
@@ -806,7 +808,9 @@ float SsInternalPlayer::getSourceWeight(int64_t p_source) const {
 
 bool SsInternalPlayer::setSourceFrame(int64_t p_source, float p_frame) {
     SS_SOURCE_OR_FAIL(p_source, false);
-    return _mixing_applied(ss_runtime_set_source_frame(runtime_ctx, (uint32_t)p_source, p_frame));
+    if (!_mixing_applied(ss_runtime_set_source_frame(runtime_ctx, (uint32_t)p_source, p_frame))) return false;
+    if ((uint32_t)p_source == ss_runtime_get_track_main_source(runtime_ctx, 0)) _start_unreported = false;
+    return true;
 }
 
 float SsInternalPlayer::getSourceFrame(int64_t p_source) const {
@@ -844,6 +848,7 @@ void SsInternalPlayer::onSSABReloaded() {
             && (section_start != _currentAnimationData->start_frame() || section_end != _currentAnimationData->end_frame());
     const bool playing = ss_runtime_is_playing(runtime_ctx);
     const bool pausing = ss_runtime_is_pausing(runtime_ctx);
+    const bool start_unreported = _start_unreported;
     const float frame = ss_runtime_get_frame_no(runtime_ctx);
 
     // Keeps prev_anim when the new bytes still have it.
@@ -858,11 +863,19 @@ void SsInternalPlayer::onSSABReloaded() {
     const float kept = ss_runtime_get_frame_no(runtime_ctx);
     if (playing) {
         ss_runtime_play_with_start_frame(runtime_ctx, kept);
-        if (pausing) ss_runtime_pause(runtime_ctx);
     }
-    // Carrying on is not starting over. The keys of the frame it stands on have
-    // fired, so this takes the report that would fire them again.
-    ss_runtime_update(runtime_ctx, 0.0f);
+    if (playing && start_unreported) {
+        // It has not got going yet, so the start just made stands in for the
+        // one whose events nobody has heard.
+        _start_unreported = true;
+    } else {
+        // Carrying on is not starting over. The keys of the frame it stands on
+        // have fired, so this takes the report that would fire them again.
+        // Before the pause goes back on: a held runtime keeps a start's report
+        // for resume().
+        ss_runtime_update(runtime_ctx, 0.0f);
+    }
+    if (playing && pausing) ss_runtime_pause(runtime_ctx);
     _seek_and_redraw(kept, 0.0f, false);
 }
 
@@ -925,6 +938,7 @@ void SsInternalPlayer::play(float p_start_frame) {
     // play() starts from its own frame, whose keys do sound, so a seek made before it is dropped.
     _seek_pending = false;
     _stopped_seek_reported_frame = -1;
+    _start_unreported = true;
     if (p_start_frame >= 0.0f) {
         ss_runtime_play_with_start_frame(runtime_ctx, p_start_frame);
     } else {
@@ -966,6 +980,7 @@ float SsInternalPlayer::getSpeed() const {
 
 void SsInternalPlayer::_mark_seek_landing() {
     _seek_pending = true;
+    _start_unreported = false;
     _seek_landing_frame = (int)floorf(ss_runtime_get_frame_no(runtime_ctx));
 }
 
@@ -975,6 +990,14 @@ void SsInternalPlayer::setFrameNo(float p_frame) {
         _mark_seek_landing();
         _seek_and_redraw(ss_runtime_get_frame_no(runtime_ctx), 0.0f, false);
     }
+}
+
+void SsInternalPlayer::showFrame(float p_frame) {
+    ss_runtime_set_frame_no(runtime_ctx, p_frame);
+    // Where an earlier seek landed is not where the head stands now.
+    _seek_pending = false;
+    _start_unreported = false;
+    _seek_and_redraw(ss_runtime_get_frame_no(runtime_ctx), 0.0f, false);
 }
 
 float SsInternalPlayer::getFrameNo() const {
@@ -995,7 +1018,15 @@ int SsInternalPlayer::getFrameRate() const {
 }
 
 bool SsInternalPlayer::setAnimationSection(int p_start, int p_end) {
-    return ss_runtime_set_animation_section(runtime_ctx, p_start, p_end);
+    if (!ss_runtime_set_animation_section(runtime_ctx, p_start, p_end)) return false;
+    // The head moved to the section's edge, and a stopped or finished player
+    // takes no step that would draw it there.
+    _overrides_dirty = true;
+    // It left the frame an earlier seek landed on. Kept, that seek would have a
+    // stopped player report the section's edge in its place, sound included.
+    _seek_pending = false;
+    _start_unreported = false;
+    return true;
 }
 
 int SsInternalPlayer::getAnimationSectionStart() const {
@@ -1227,6 +1258,9 @@ void SsInternalPlayer::update(float delta_seconds) {
     // keep the children moving.
     const bool slots_run = ss_runtime_is_playing(runtime_ctx) && !ss_runtime_is_pausing(runtime_ctx);
     auto d = delta_seconds * 1000.0f;
+    // A start is reported by the first update the clock runs in. Cleared ahead of
+    // the handlers below, which may start another.
+    if (ss_runtime_is_clock_playing(runtime_ctx) && !ss_runtime_is_clock_pausing(runtime_ctx)) _start_unreported = false;
     ss_runtime_update(runtime_ctx, d);
 
     // `just_looped` is a pulse the runtime clears on entry to every update, so
@@ -4156,6 +4190,7 @@ bool SsInternalPlayer::_build_mesh_geometry(const DrawFrame& f, int p_idx,
 
 void SsInternalPlayer::_fetchAnimation() {
     _stopped_seek_reported_frame = -1;
+    _start_unreported = false;
     if ((_strAnimationSelected.is_empty() && _animationSelectedHash == 0) || _ssabRes.is_null()) {
         // Reset is the runtime's teardown and takes these with it. To this player an
         // empty SSAB is one more SSAB change, and those keep them.

@@ -207,6 +207,9 @@ public:
     float getSpeed() const;
 
     void setFrameNo(float p_frame);
+    // For a stopped player: stands on a frame and draws it without the report a
+    // seek makes, so none of its events fire.
+    void showFrame(float p_frame);
     float getFrameNo() const;
 
     int getTotalFrames() const;
@@ -357,7 +360,8 @@ public:
     bool set_part_cell_override(int p_part_index, const String& p_cellmap_name, const String& p_cell_name, int p_priority);
     bool clear_part_cell_override(int p_part_index);
     bool clear_all_part_overrides();
-    // Draw a frame that is already current because an override changed it.
+    // Draw a frame that is already current because an override changed it, or
+    // because a section moved the head of a player that is not stepping.
     // The override layer lives in the runtime, so nothing about the frame
     // number moves when one is set — and the redraw paths dedup on exactly
     // that. The same holds for a mask coverage still waiting on the size class
@@ -426,6 +430,10 @@ private:
     // The frame the last seek landed on, until the update that reports it (see isSeekLanding).
     bool _seek_pending = false;
     int _stopped_seek_reported_frame = -1;
+    // Track 0 has started and no update has reported its start frame yet, which a
+    // pause puts off until resume(). The runtime does not say, and a re-import,
+    // which starts the animation again, has to know whether those events fired.
+    bool _start_unreported = false;
     int _frame_rate_override = 0;
     int _seek_landing_frame = -1;
     void _mark_seek_landing();
@@ -583,12 +591,12 @@ private:
     float previous_frame_no = -1.0f;
     bool _sub_frame_enabled = false;
     bool _parent_driven = false;
-    // An override was set or cleared, or play() started the slots over, since
-    // the last draw. Every redraw path dedups on the draw frame, which neither
-    // has to move — and a stopped player's frame never moves at all — so without
-    // this the change sits in the runtime, unseen, until playback happens to
-    // step. Cleared by `_drawAnimation`, which both the owner's and the child's
-    // path go through.
+    // An override was set or cleared, play() started the slots over, or a
+    // section moved the head, since the last draw. Every redraw path dedups on
+    // the draw frame, which the first two need not move, and a stopped player
+    // does not look at it at all, so without this the change sits in the
+    // runtime, unseen, until playback happens to step. Cleared by
+    // `_drawAnimation`, which both the owner's and the child's path go through.
     bool _overrides_dirty = false;
     bool _mixing_applied(bool p_ok);
     // For the calls the node reports: a reason nothing takes would stay behind and
