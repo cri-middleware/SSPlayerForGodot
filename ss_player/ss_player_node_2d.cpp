@@ -648,6 +648,7 @@ void SpriteStudioPlayer2D::setSpeedScale(float p_speed) { _internal->setSpeed(p_
 float SpriteStudioPlayer2D::getSpeedScale() const { return _internal->getSpeed(); }
 
 void SpriteStudioPlayer2D::setFrameNo(float p_frame) { _internal->setFrameNo(p_frame); }
+void SpriteStudioPlayer2D::showFrame(float p_frame) { _internal->showFrame(p_frame); }
 float SpriteStudioPlayer2D::getFrameNo() const { return _internal->getFrameNo(); }
 
 int SpriteStudioPlayer2D::getTotalFrames() const { return _internal->getTotalFrames(); }

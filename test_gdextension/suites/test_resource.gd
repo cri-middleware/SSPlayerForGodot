@@ -278,6 +278,74 @@ func test_a_reload_does_not_fire_the_frame_it_stands_on_again() -> void:
 	ok(p.is_playing(), "which carried on playing")
 
 
+## A start reported to a held clock waits for resume(), and the reload's own
+## restart must not leave one waiting.
+func test_a_reload_under_pause_does_not_fire_the_frame_on_resume() -> void:
+	var res: Resource = load(USER_DATA)
+	var p := make_player(USER_DATA)
+	p.set_animation("anime_1")
+	var heard: Array = []
+	p.user_data.connect(func(d): heard.append(int(d.get("frame_no", -1))))
+	p.play(10.0)
+	p.advance(0.001)
+	p.pause()
+	res.emit_changed()
+	ok(p.is_pausing(), "the hold outlasts the reload")
+	p.advance(0.001)
+	p.resume()
+	p.advance(0.001)
+	eq(heard, [10], "the key fired once, before the reload")
+
+
+## The start frame nobody has heard yet is still owed after a reload, held or not.
+func test_a_reload_keeps_a_start_that_is_still_to_be_reported() -> void:
+	for state in ["held", "held and stepped", "playing"]:
+		var res: Resource = load(USER_DATA)
+		var p := make_player(USER_DATA)
+		p.set_animation("anime_1")
+		var heard: Array = []
+		p.user_data.connect(func(d): heard.append(int(d.get("frame_no", -1))))
+		p.play(10.0)
+		if state != "playing":
+			p.pause()
+		if state == "held and stepped":
+			for i in 3:
+				p.advance(0.001)
+		res.emit_changed()
+		res.emit_changed()  # a second reload finds it owed as well
+		if state != "playing":
+			p.advance(0.001)
+			eq(heard, [], "%s: nothing while held" % state)
+			p.resume()
+		for i in 3:
+			p.advance(0.001)
+		eq(heard, [10], "%s: the start frame is reported once" % state)
+
+
+## A seek under pause() takes the start's place and reports at once, so nothing is
+## owed by the time the pack reloads.
+func test_a_reload_does_not_bring_back_a_start_that_was_sought_away() -> void:
+	for call in ["set_frame_no", "set_track_frame", "set_source_frame", "set_animation_section"]:
+		var res: Resource = load(USER_DATA)
+		var p := make_player(USER_DATA)
+		p.set_animation("anime_1")
+		var heard: Array = []
+		p.user_data.connect(func(d): heard.append(int(d.get("frame_no", -1))))
+		p.play(0.0)
+		p.pause()
+		match call:
+			"set_frame_no": p.set_frame_no(10.0)
+			"set_track_frame": p.set_track_frame(0, 10.0)
+			"set_source_frame": p.set_source_frame(p.get_track_main_source(0), 10.0)
+			"set_animation_section": p.set_animation_section(10, 10)
+		p.advance(0.001)
+		eq(heard, [10], "%s: the landing frame is reported" % call)
+		res.emit_changed()
+		p.resume()
+		p.advance(0.001)
+		eq(heard, [10], "%s: and not again for the reload" % call)
+
+
 ## A cell map override belongs to the name, whatever the pack is doing around it.
 func test_a_cell_map_override_outlasts_a_reload() -> void:
 	var res: Resource = load(BASIC)

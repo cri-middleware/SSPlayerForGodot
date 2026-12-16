@@ -126,6 +126,21 @@ func test_reduced_motion_holds_the_first_frame() -> void:
 	ok(player.is_playing(), "playing again without it")
 
 
+## `Start` sits on the frame of Signal.ssab's key, so a held frame that was
+## reported would be heard here.
+func test_reduced_motion_fires_nothing() -> void:
+	var heard: Array = []
+	player.signal_emitted.connect(func(command, _value, _info): heard.append(command))
+	button.state_clips = {"normal": {"label": "Start"}, "disabled": {"label": "End"}}
+	button.reduced_motion = true
+	for disabled in [false, true, false]:
+		button.disabled = disabled
+		_redraw()
+		_step(3)
+		near(player.get_frame_no(), 20.0 if disabled else 10.0, "the state's first frame is held")
+	eq(heard, [], "and no state fires its events")
+
+
 func test_showing_the_same_state_again_leaves_playback_alone() -> void:
 	button.state_clips = {"normal": {"label": "Start"}}
 	_redraw()

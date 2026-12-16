@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **The start frame's events wait until playback moves.** `pause()` right after `play()` used to let
+  the start frame's `user_data`, `signal_emitted` and `audio` through while it was held. Now they
+  come once, on the first update after `resume()`; after `stop()` they do not come, and the next
+  `play()` brings its own. A game that relied on them arriving while paused receives them on
+  `resume()`. Seeks report as before.
 - **Independently played Instance and Effect parts move only while the animation plays.** They kept
   running under `pause()`, and after track 0 had ended while another track or a fade played on. Now
   they hold where they are, as they already did under `stop()` and at the end of the last loop;
@@ -29,6 +34,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`play()` shows its first frame when `pause()` or `stop()` follows at once.** After `stop()` the
   node kept the picture from before `play()`, though `frame_no` had moved to the start. After
   `pause()`, the Instance and Effect parts did when the animation already stood on its first frame.
+- **A playback section set on a stopped or finished player is drawn.** `set_animation_section()`,
+  `set_animation_section_by_label()` and the `animation_section_*` properties moved `frame_no` to
+  the section's start and left the old picture on screen until the next `play()` or seek.
+- **`SpriteStudioButton` fires no events under `reduced_motion`.** The frame it holds for a state
+  sent out its `user_data`, `signal_emitted` and `audio`, though nothing played.
+- **A re-import keeps the start frame's events that have not fired yet.** A pack converted again
+  right after `play()`, before the player's first update, lost them.
 
 ## [7.0.0-beta.2] - 2026-12-02
 

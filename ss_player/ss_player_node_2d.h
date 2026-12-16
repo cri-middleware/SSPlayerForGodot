@@ -147,6 +147,8 @@ public:
     void setSpeedScale( float p_speed );
     float getSpeedScale() const;
     void setFrameNo( float p_frame );
+    // Not bound: SpriteStudioButton's held frame, which must fire no events.
+    void showFrame( float p_frame );
     float getFrameNo() const;
 
     int getTotalFrames() const;

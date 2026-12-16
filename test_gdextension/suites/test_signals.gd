@@ -351,6 +351,87 @@ func test_moving_track_0_is_a_seek_too() -> void:
 	eq(backend.frames.has(10), false, "but not sounded")
 
 
+## A start waits for the clock: held at once, it is reported when resume() lets
+## it run, and only then.
+func test_a_start_held_at_once_is_reported_on_resume() -> void:
+	var p = make_player(USER_DATA)
+	p.set_animation("anime_1")
+	var heard: Array = []
+	p.user_data.connect(func(d): heard.append(int(d.get("frame_no", -1))))
+	var step := 1.0 / maxf(1.0, float(p.get_frame_rate()))
+	p.set_loop_count(1)  # frame 10 is the last: a loop would report frame 0 as well
+	p.play(10.0)
+	p.pause()
+	for i in 3:
+		p.advance(step)
+	eq(heard, [], "nothing while held")
+	p.resume()
+	p.advance(step)
+	eq(heard, [10], "the first update after resume() reports the start frame")
+	for i in 3:
+		p.advance(step)
+	eq(heard, [10], "once")
+
+
+func test_a_start_stopped_at_once_is_not_reported() -> void:
+	var p = make_player(USER_DATA)
+	p.set_animation("anime_1")
+	var heard: Array = []
+	p.user_data.connect(func(d): heard.append(int(d.get("frame_no", -1))))
+	var step := 1.0 / maxf(1.0, float(p.get_frame_rate()))
+	p.play(10.0)
+	p.stop()
+	for i in 3:
+		p.advance(step)
+	eq(heard, [], "nothing after stop()")
+	p.play()
+	p.advance(step)
+	eq(heard, [0], "the next play() reports its own start frame")
+
+
+## The seek before play() is what could leave the start frame marked as a
+## landing, which the node does not sound.
+func test_a_start_held_at_once_sounds_on_resume() -> void:
+	var heard: Array = []
+	var pb := _sound_player(heard)
+	var p = pb[0]
+	var backend = pb[1]
+	var step := 1.0 / maxf(1.0, float(p.get_frame_rate()))
+	p.frame_no = 10.0
+	p.play(10.0)
+	p.pause()
+	for i in 3:
+		p.advance(step)
+	eq(heard, [], "held: not reported")
+	eq(backend.frames, [], "held: not sounded")
+	p.resume()
+	p.advance(step)
+	eq(heard, [10], "resumed: reported")
+	eq(backend.frames, [10], "resumed: and sounded")
+
+
+## A section set on a stopped player is drawn without reporting the frame it
+## starts on; under pause() the runtime's update reports it.
+func test_a_section_reports_its_start_only_while_the_player_updates() -> void:
+	for state in ["stopped", "paused"]:
+		var p = make_player(USER_DATA)
+		p.set_animation("anime_1")
+		var step := 1.0 / maxf(1.0, float(p.get_frame_rate()))
+		p.play()
+		p.advance(step)
+		if state == "paused":
+			p.pause()
+		else:
+			p.stop()
+		var heard: Array = []
+		p.user_data.connect(func(d): heard.append(int(d.get("frame_no", -1))))
+		p.frame_no = 0.0  # a seek not reported yet must not bring the section's start in
+		ok(p.set_animation_section(10, 20), "%s: the section is taken" % state)
+		for i in 3:
+			p.advance(step)
+		eq(heard, [10] if state == "paused" else [], "%s: what it reports" % state)
+
+
 ## Only the landing frame is held back: play() starts from its own frame, which
 ## sounds, and a key crossed after the landing frame sounds as usual.
 func test_what_a_seek_does_not_silence() -> void:
