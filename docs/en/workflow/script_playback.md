@@ -79,6 +79,12 @@ func _process(_delta: float) -> void:
 >
 > **`play()` is not a resume.** It rewinds to the start of the section and re-arms the loop counter. Lift a hold with `resume()`, and carry on from a stop with `play(get_frame_no())`.
 
+Independently played Instance and Effect parts move only while the animation plays. `pause()`, `stop()` and the end of the last loop hold them where they are; `resume()` carries them on, and `play()` starts them over.
+
+To show an animation on its first frame and start it later, call `pause()` right after `play()`. The start frame is drawn, and its events (`user_data`, `signal_emitted`, `audio`) and its sounds wait: they come once, on the first update after `resume()`. After `stop()` they do not come, and the next `play()` brings those of its own start frame. Pass a frame to `play()` to wait on another one.
+
+`set_animation_section()` moves the playhead to the start of the section, or to its end when playing backward. A paused, stopped or finished player is drawn there too.
+
 > [!NOTE]
 > **What an animation change keeps.** Everything you set: `Loop Count`, `Speed Scale`, `Frame Skip Enabled`, `Sub Frame Enabled`, a `frame_rate` override, and the playback **direction and style** all survive `set_animation()`. Only the **playback section** resets, to the new clip's own range.
 >

@@ -40,6 +40,10 @@ waits on the runtime is under *Needs SDK* and tracked in the
     geometry plus the authored string, to draw through Godot's `Font` / `TextServer` with the string substitutable at
     runtime so a UI label can be localized.
 
+## Platforms
+
+- [ ] **Game consoles** — Nintendo Switch, Nintendo Switch 2, PlayStation 5 and Xbox Series X|S.
+
 ## Needs SDK
 
 - [ ] **Sequence player node (`SpriteStudioSequence2D`)** — play sequences (`.ssqb`, converted from `.ssqe`): `SSQBResource` loads them but no

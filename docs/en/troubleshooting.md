@@ -29,10 +29,10 @@ Export needs the **same target** you export with: `--export-debug` uses the `tem
 A name that is not in the pack leaves the node drawing nothing. The Output panel names the pack and the name you asked it for:
 
 ```
-[SS] res://ssab_generated/Ringo/Ringo.ssab has no animation "wakl".
+[SS] res://ssab_generated/Ringo/Ringo.ssab has no animation "wakl". It has "attack1", "attack2", "attack3", …, "wakeup", "walk".
 ```
 
-The **Current Animation** dropdown only offers real names, so this is a `set_animation()` in a script — usually a typo, or a name that belongs to a different pack, which is why the pack is named too. `get_animation_names()` lists what the pack actually has.
+The **Current Animation** dropdown only offers real names, so this is a `set_animation()` in a script — usually a typo, or a name that belongs to a different pack, which is why the pack is named too. The line ends with the names the pack actually has; `get_animation_names()` returns the same list to a script.
 
 Do not use `get_current_animation()` to find out: after `set_animation("wakl")` it returns `"wakl"` all the same, and `get_total_frames()` keeps reporting the previous animation. For a script or CI job, [Verifying Playback from the Command Line](workflow/verify_playback.md) checks the name against that list.
 

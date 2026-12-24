@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0] - 2026-12-24
+
+Built on [SpriteStudio-SDK v7.0.0](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/v7.0.0).
+
+### Changed
+- **The start frame's events wait until playback moves.** `pause()` right after `play()` used to let
+  the start frame's `user_data`, `signal_emitted` and `audio` through while it was held. Now they
+  come once, on the first update after `resume()`; after `stop()` they do not come, and the next
+  `play()` brings its own. A game that relied on them arriving while paused receives them on
+  `resume()`. Seeks report as before.
+- **Independently played Instance and Effect parts move only while the animation plays.** They kept
+  running under `pause()`, and after track 0 had ended while another track or a fade played on. Now
+  they hold where they are, as they already did under `stop()` and at the end of the last loop;
+  `resume()` carries them on and `play()` starts them over.
+- **Assigning `ssab` keeps `current_animation` when the new pack has it.** Assigning a pack
+  used to select its first animation every time, so a `current_animation` set before `ssab`
+  was lost without a word, and a swap between packs that share animation names reset the
+  selection. A pack without the name still selects its first animation, as `AnimatedSprite2D`
+  does with its `SpriteFrames`.
+- **A wrong animation name is answered with the right ones.** The error for a name the pack
+  does not have, and the warning when `crossfade()`, `set_track_animation()` or
+  `add_track_source()` refuses one, now end with the animations the pack has.
+- **The converter refuses the per-part Inheritance Settings.** A pack whose root's inheritance
+  rates differ from the defaults, or with a part that does not follow its parent's settings, fails
+  to convert with an error naming the parts. It used to convert and draw differently from
+  SpriteStudio, which deprecated these settings in version 6. SpriteStudio's "Convert Deprecated
+  Features To Ver.6 Compatible." bakes them into keys.
+- **The converter refuses a text part set as a mask.** It used to convert, then draw nothing for
+  the part and mask nothing. Now it fails with an error naming the parts; use a shape, 9-slice or
+  Mask part as the mask instead.
+- **The FlatBuffers headers are 26.12.11, up from 25.12.19.** A source build takes them from the
+  `ss_player/flatbuffers` submodule, and `ss_player/format/` checks their version at compile
+  time: after pulling, run `git submodule update --init ss_player/flatbuffers`. How a `.ssab` is
+  read and drawn does not change.
+
+### Fixed
+- **`play()` shows its first frame when `pause()` or `stop()` follows at once.** After `stop()` the
+  node kept the picture from before `play()`, though `frame_no` had moved to the start. After
+  `pause()`, the Instance and Effect parts did when the animation already stood on its first frame.
+- **A playback section set on a stopped or finished player is drawn.** `set_animation_section()`,
+  `set_animation_section_by_label()` and the `animation_section_*` properties moved `frame_no` to
+  the section's start and left the old picture on screen until the next `play()` or seek.
+- **`SpriteStudioButton` fires no events under `reduced_motion`.** The frame it holds for a state
+  sent out its `user_data`, `signal_emitted` and `audio`, though nothing played.
+- **A re-import keeps the start frame's events that have not fired yet.** A pack converted again
+  right after `play()`, before the player's first update, lost them.
+- **An effect carries on when only its independent playback changes.** Crossfading or switching to
+  an animation that keys the same effect part on the same frame, with independent playback set
+  differently, used to start the effect over.
+- **An `OVERRIDE_PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME` override set right after `play()` is kept.** On
+  a start frame that has a key for it, a color or cell override could go back to the animation at
+  once.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 Built on [SpriteStudio-SDK v7.0.0-beta.1](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/v7.0.0-beta.1).

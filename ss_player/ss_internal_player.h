@@ -170,6 +170,10 @@ public:
     void setAnimation(const String& p_name);
     void setAnimationByHash(uint32_t p_hash);
     String getCurrentAnimation() const { return _strAnimationSelected; }
+    // The bound SSAB's animation names, each quoted, comma-separated; empty with
+    // no SSAB. A message about a wrong name ends with it, because the reader may
+    // have no dropdown to look the right one up in.
+    String quotedAnimationNames() const;
     // Cached AnimationData* for the currently selected animation. Null until
     // setAnimation+_fetchAnimation succeed; lets callers skip a redundant
     // name->AnimationData lookup in their own binary.
@@ -203,6 +207,9 @@ public:
     float getSpeed() const;
 
     void setFrameNo(float p_frame);
+    // For a stopped player: stands on a frame and draws it without the report a
+    // seek makes, so none of its events fire.
+    void showFrame(float p_frame);
     float getFrameNo() const;
 
     int getTotalFrames() const;
@@ -242,7 +249,7 @@ public:
     // Per-tick update (in seconds; the host typically passes
     // `process_delta_time`). No-op in instance-child mode, and for a stopped
     // animation that has not used the track stack. A pause is the runtime's to
-    // hold, so a paused player still ticks.
+    // hold, so a paused player still ticks, but hands its children no time.
     void update(float delta_seconds);
 
     // Transform / visibility / modulate on the root canvas item. The Node2D
@@ -353,7 +360,8 @@ public:
     bool set_part_cell_override(int p_part_index, const String& p_cellmap_name, const String& p_cell_name, int p_priority);
     bool clear_part_cell_override(int p_part_index);
     bool clear_all_part_overrides();
-    // Draw a frame that is already current because an override changed it.
+    // Draw a frame that is already current because an override changed it, or
+    // because a section moved the head of a player that is not stepping.
     // The override layer lives in the runtime, so nothing about the frame
     // number moves when one is set — and the redraw paths dedup on exactly
     // that. The same holds for a mask coverage still waiting on the size class
@@ -422,6 +430,10 @@ private:
     // The frame the last seek landed on, until the update that reports it (see isSeekLanding).
     bool _seek_pending = false;
     int _stopped_seek_reported_frame = -1;
+    // Track 0 has started and no update has reported its start frame yet, which a
+    // pause puts off until resume(). The runtime does not say, and a re-import,
+    // which starts the animation again, has to know whether those events fired.
+    bool _start_unreported = false;
     int _frame_rate_override = 0;
     int _seek_landing_frame = -1;
     void _mark_seek_landing();
@@ -579,10 +591,11 @@ private:
     float previous_frame_no = -1.0f;
     bool _sub_frame_enabled = false;
     bool _parent_driven = false;
-    // An override was set or cleared since the last draw. Every redraw path
-    // dedups on the draw frame, which an override does not move — and a
-    // stopped player's frame never moves at all — so without this the change
-    // sits in the runtime, unseen, until playback happens to step. Cleared by
+    // An override was set or cleared, play() started the slots over, or a
+    // section moved the head, since the last draw. Every redraw path dedups on
+    // the draw frame, which the first two need not move, and a stopped player
+    // does not look at it at all, so without this the change sits in the
+    // runtime, unseen, until playback happens to step. Cleared by
     // `_drawAnimation`, which both the owner's and the child's path go through.
     bool _overrides_dirty = false;
     bool _mixing_applied(bool p_ok);
@@ -1216,8 +1229,9 @@ private:
     // (those children run their own controller via `ss_runtime_update`
     // rather than being seeked deterministically from `parent_frame_no`).
     // Pass 0 from non-tick callers (`setFrameNo`, `setSubFrameEnabled`,
-    // `_fetchAnimation`) — synced children still update via parent-frame
-    // seek; independent children stay where they are.
+    // `_fetchAnimation`), and from a tick on which the top animation is not
+    // playing — synced children still update via parent-frame seek;
+    // independent children stay where they are.
     //
     // `parent_looped` re-arms transition detection. When the parent's
     // controller wraps (`ss_runtime_just_looped` true) the same EventInstance

@@ -36,16 +36,7 @@ The animation draws on canvas items of its own beneath the node, not on the node
 
 ## Platforms & Export
 
-The plugin ships in two build variants — **GDExtension** and **custom module**. The GDExtension release carries libraries for the platforms below; any other target needs a build from source ([Build Guide](development/build.md)). See [Exporting Your Project](workflow/export.md) for the export flow of each.
-
-Per-platform caveats to keep in mind:
-
-- **Windows** — x86_64.
-- **Linux** — x86_64. The library is built on Ubuntu 24.04, so it needs a distribution whose glibc is at least as new as that release's.
-- **macOS (GDExtension)** — one universal build covers Apple silicon and Intel.
-- **iOS** — device and simulator; exporting requires macOS + Xcode.
-- **Android** — the runtime ships for `arm64-v8a`, `armeabi-v7a` and `x86_64`.
-- **Web** — see the dedicated section below.
+The plugin ships in two build variants — **GDExtension** and **custom module**. The platforms and architectures the GDExtension release covers, with what each one needs, are in [Supported Platforms](setup/install.md#supported-platforms); another architecture needs a build from source ([Build Guide](development/build.md)). See [Exporting Your Project](workflow/export.md) for the export flow of each.
 
 ## Web (WASM)
 

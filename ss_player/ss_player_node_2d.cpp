@@ -263,7 +263,9 @@ String SpriteStudioPlayer2D::_no_part(int p_index) const {
 }
 
 String SpriteStudioPlayer2D::_no_animation(const String& p_name) const {
-    return get_animation_names().has(p_name) ? String() : String("the SSAB has no such animation");
+    if (get_animation_names().has(p_name)) return String();
+    const String names = _internal->quotedAnimationNames();
+    return names.is_empty() ? String("the SSAB has no such animation") : vformat("the SSAB has no such animation; it has %s", names);
 }
 
 void SpriteStudioPlayer2D::_drawn_rect_changed() {
@@ -646,6 +648,7 @@ void SpriteStudioPlayer2D::setSpeedScale(float p_speed) { _internal->setSpeed(p_
 float SpriteStudioPlayer2D::getSpeedScale() const { return _internal->getSpeed(); }
 
 void SpriteStudioPlayer2D::setFrameNo(float p_frame) { _internal->setFrameNo(p_frame); }
+void SpriteStudioPlayer2D::showFrame(float p_frame) { _internal->showFrame(p_frame); }
 float SpriteStudioPlayer2D::getFrameNo() const { return _internal->getFrameNo(); }
 
 int SpriteStudioPlayer2D::getTotalFrames() const { return _internal->getTotalFrames(); }

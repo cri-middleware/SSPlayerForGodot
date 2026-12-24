@@ -297,6 +297,8 @@ enum **TrackSync**:
 
 The SpriteStudio animation resource (`.ssab`) to play.
 
+Assigning a resource keeps [`current_animation`](#current_animation) when the resource has an animation of that name, and otherwise selects the resource's first animation. The two can therefore be set in either order, and packs that share animation names can be swapped without losing the selection.
+
 ### current\_animation
 
 [String](https://docs.godotengine.org/en/4.7/classes/class_string.html) **current\_animation** = `""`
@@ -488,6 +490,10 @@ void **pause**()
 
 Holds playback where it stands, keeping the current frame. Idempotent: pausing an already-paused animation leaves it paused. A held animation is still considered playing ([`is_playing()`](#is_playing) returns `true`) - a pause is a hold, not a stop - so [`is_pausing()`](#is_pausing) is what detects it. Lift the hold with [`resume()`](#resume); [`play()`](#play) rewinds and cannot resume.
 
+Independently played Instance and Effect parts are held with the animation: they move only while it plays.
+
+Called right after [`play()`](#play), it shows the start frame and waits on it: that frame's events fire once, on the first update after [`resume()`](#resume), and not while it is held.
+
 ### resume
 
 void **resume**()
@@ -499,6 +505,8 @@ Lifts a [`pause()`](#pause), carrying on from the frame it stopped at. Idempoten
 void **stop**()
 
 Stops playback. The playhead **stays where it was**, so the node keeps drawing the frame it stopped on; seek with [`frame_no`](#frame_no) or start over with [`play()`](#play) if you want it elsewhere.
+
+Called right after [`play()`](#play), it shows the start frame without firing its events.
 
 ### is\_finished
 
@@ -579,6 +587,8 @@ Returns the last frame that plays - the end of the current playback section, whi
 [bool](https://docs.godotengine.org/en/4.7/classes/class_bool.html) **set\_animation\_section**(start: [int](https://docs.godotengine.org/en/4.7/classes/class_int.html), end: [int](https://docs.godotengine.org/en/4.7/classes/class_int.html))
 
 Limits playback to the inclusive frame range `[start, end]`, so `start == end` plays that one frame, the last frame included. An end outside the animation (`-1`, say) is the animation's edge on that side.
+
+The playhead moves to the start of the section - its end when the direction is [`PLAYBACK_DIRECTION_BACKWARD`](#playbackdirection) - and the next tick draws it there, on a paused, stopped or finished player too. It does not play.
 
 Returns `false` when both ends are inside the animation and `end` is before `start`: the section and the playhead stay as they were, and the Output panel names the pair, once for each pair.
 

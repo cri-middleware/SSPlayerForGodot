@@ -29,10 +29,10 @@
 パックに無い名前を指定すると、ノードは何も描画しません。出力パネルには、パックと要求した名前が出ます。
 
 ```
-[SS] res://ssab_generated/Ringo/Ringo.ssab has no animation "wakl".
+[SS] res://ssab_generated/Ringo/Ringo.ssab has no animation "wakl". It has "attack1", "attack2", "attack3", …, "wakeup", "walk".
 ```
 
-**Current Animation** ドロップダウンには実在する名前しか出ないので、これはスクリプトの `set_animation()` です。綴り間違いか、別のパックの名前を渡しているのが大半 — パック名も出しているのはそのためです。パックが実際に持っている一覧は `get_animation_names()` で取れます。
+**Current Animation** ドロップダウンには実在する名前しか出ないので、これはスクリプトの `set_animation()` です。綴り間違いか、別のパックの名前を渡しているのが大半 — パック名も出しているのはそのためです。行の末尾には、パックが実際に持っている名前が並びます。スクリプトからは `get_animation_names()` で同じ一覧が取れます。
 
 確かめるのに `get_current_animation()` は使えません。`set_animation("wakl")` の後でも `"wakl"` を返し、`get_total_frames()` は直前のアニメーションの値のままです。スクリプトや CI で確かめるなら、名前をその一覧と照合する手順を [コマンドラインで再生を検証する](workflow/verify_playback.md) に載せています。
 

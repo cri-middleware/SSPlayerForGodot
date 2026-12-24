@@ -349,6 +349,12 @@ void warn_mask_writers_dropped() {
 } // namespace
 
 void SsInternalPlayer::setSSABResource(const Ref<SSABResource>& ssabRes) {
+    // The animation asked for stays when the new pack has one of that name, as
+    // AnimatedSprite2D keeps its SpriteFrames' animation: otherwise setting
+    // `current_animation` before `ssab` -- a tool writing properties in the
+    // order it was given them -- silently lands on the first animation, and a
+    // swap between packs that share names loses the clip.
+    const String asked = _strAnimationSelected;
     _ssabRes = ssabRes;
     _strAnimationSelected = "";
     _animationSelectedHash = 0;
@@ -364,7 +370,9 @@ void SsInternalPlayer::setSSABResource(const Ref<SSABResource>& ssabRes) {
             _ssabRes = Ref<SSABResource>();
         } else {
             auto vecAnimeName = _ssabRes->get_animation_names();
-            if (vecAnimeName.size() > 0) {
+            if (!asked.is_empty() && vecAnimeName.has(asked)) {
+                _strAnimationSelected = asked;
+            } else if (vecAnimeName.size() > 0) {
                 _strAnimationSelected = vecAnimeName[0];
             }
             _loadTextures(_ssabRes);
@@ -567,6 +575,8 @@ void SsInternalPlayer::_track_zero_switched(const ss::format::AnimationData* p_a
     // parts, which every animation of it shares, so the running children carry
     // on under the new animation's keys.
     _currentAnimationData = p_animation;
+    // Laid on the track, it starts, and its start waits for the clock as play()'s does.
+    _start_unreported = true;
     if (_animationSelectedHash == p_animation->name_hash()) return;
     _animationSelectedHash = p_animation->name_hash();
     _strAnimationSelected = p_animation->name() ? String::utf8(p_animation->name()->c_str()) : String();
@@ -798,7 +808,9 @@ float SsInternalPlayer::getSourceWeight(int64_t p_source) const {
 
 bool SsInternalPlayer::setSourceFrame(int64_t p_source, float p_frame) {
     SS_SOURCE_OR_FAIL(p_source, false);
-    return _mixing_applied(ss_runtime_set_source_frame(runtime_ctx, (uint32_t)p_source, p_frame));
+    if (!_mixing_applied(ss_runtime_set_source_frame(runtime_ctx, (uint32_t)p_source, p_frame))) return false;
+    if ((uint32_t)p_source == ss_runtime_get_track_main_source(runtime_ctx, 0)) _start_unreported = false;
+    return true;
 }
 
 float SsInternalPlayer::getSourceFrame(int64_t p_source) const {
@@ -836,20 +848,12 @@ void SsInternalPlayer::onSSABReloaded() {
             && (section_start != _currentAnimationData->start_frame() || section_end != _currentAnimationData->end_frame());
     const bool playing = ss_runtime_is_playing(runtime_ctx);
     const bool pausing = ss_runtime_is_pausing(runtime_ctx);
+    const bool start_unreported = _start_unreported;
     const float frame = ss_runtime_get_frame_no(runtime_ctx);
 
+    // Keeps prev_anim when the new bytes still have it.
     Ref<SSABResource> current = _ssabRes;
     setSSABResource(current);
-
-    if (!prev_anim.is_empty() && _ssabRes.is_valid()) {
-        auto names = _ssabRes->get_animation_names();
-        for (int i = 0; i < names.size(); i++) {
-            if (names[i] == prev_anim) {
-                setAnimation(prev_anim);
-                break;
-            }
-        }
-    }
 
     ss_runtime_set_loop_count(runtime_ctx, loop);
     if (!_currentAnimationData || _strAnimationSelected != prev_anim) return;
@@ -859,11 +863,19 @@ void SsInternalPlayer::onSSABReloaded() {
     const float kept = ss_runtime_get_frame_no(runtime_ctx);
     if (playing) {
         ss_runtime_play_with_start_frame(runtime_ctx, kept);
-        if (pausing) ss_runtime_pause(runtime_ctx);
     }
-    // Carrying on is not starting over. The keys of the frame it stands on have
-    // fired, so this takes the report that would fire them again.
-    ss_runtime_update(runtime_ctx, 0.0f);
+    if (playing && start_unreported) {
+        // It has not got going yet, so the start just made stands in for the
+        // one whose events nobody has heard.
+        _start_unreported = true;
+    } else {
+        // Carrying on is not starting over. The keys of the frame it stands on
+        // have fired, so this takes the report that would fire them again.
+        // Before the pause goes back on: a held runtime keeps a start's report
+        // for resume().
+        ss_runtime_update(runtime_ctx, 0.0f);
+    }
+    if (playing && pausing) ss_runtime_pause(runtime_ctx);
     _seek_and_redraw(kept, 0.0f, false);
 }
 
@@ -877,6 +889,16 @@ void SsInternalPlayer::setAnimation(const String& strName) {
     if (_event_sink) {
         _event_sink->onAnimationChanged(_strAnimationSelected);
     }
+}
+
+String SsInternalPlayer::quotedAnimationNames() const {
+    if (_ssabRes.is_null()) return String();
+    const PackedStringArray names = _ssabRes->get_animation_names();
+    PackedStringArray quoted;
+    for (int i = 0; i < names.size(); i++) {
+        quoted.push_back(vformat("\"%s\"", names[i]));
+    }
+    return String(", ").join(quoted);
 }
 
 void SsInternalPlayer::setAnimationByHash(uint32_t p_hash) {
@@ -909,9 +931,14 @@ void SsInternalPlayer::play(float p_start_frame) {
     // key" memory, otherwise a re-played animation would debounce an already-
     // fired independent effect/instance as the same key and never re-fire it.
     _reset_slots_playback_state();
+    // The next update has to draw where that leaves them. Held at once, or on
+    // the start frame already, the frame number would not ask for it, and a
+    // player stopped at once does not step at all.
+    _overrides_dirty = true;
     // play() starts from its own frame, whose keys do sound, so a seek made before it is dropped.
     _seek_pending = false;
     _stopped_seek_reported_frame = -1;
+    _start_unreported = true;
     if (p_start_frame >= 0.0f) {
         ss_runtime_play_with_start_frame(runtime_ctx, p_start_frame);
     } else {
@@ -953,6 +980,7 @@ float SsInternalPlayer::getSpeed() const {
 
 void SsInternalPlayer::_mark_seek_landing() {
     _seek_pending = true;
+    _start_unreported = false;
     _seek_landing_frame = (int)floorf(ss_runtime_get_frame_no(runtime_ctx));
 }
 
@@ -962,6 +990,14 @@ void SsInternalPlayer::setFrameNo(float p_frame) {
         _mark_seek_landing();
         _seek_and_redraw(ss_runtime_get_frame_no(runtime_ctx), 0.0f, false);
     }
+}
+
+void SsInternalPlayer::showFrame(float p_frame) {
+    ss_runtime_set_frame_no(runtime_ctx, p_frame);
+    // Where an earlier seek landed is not where the head stands now.
+    _seek_pending = false;
+    _start_unreported = false;
+    _seek_and_redraw(ss_runtime_get_frame_no(runtime_ctx), 0.0f, false);
 }
 
 float SsInternalPlayer::getFrameNo() const {
@@ -982,7 +1018,15 @@ int SsInternalPlayer::getFrameRate() const {
 }
 
 bool SsInternalPlayer::setAnimationSection(int p_start, int p_end) {
-    return ss_runtime_set_animation_section(runtime_ctx, p_start, p_end);
+    if (!ss_runtime_set_animation_section(runtime_ctx, p_start, p_end)) return false;
+    // The head moved to the section's edge, and a stopped or finished player
+    // takes no step that would draw it there.
+    _overrides_dirty = true;
+    // It left the frame an earlier seek landed on. Kept, that seek would have a
+    // stopped player report the section's edge in its place, sound included.
+    _seek_pending = false;
+    _start_unreported = false;
+    return true;
 }
 
 int SsInternalPlayer::getAnimationSectionStart() const {
@@ -1205,7 +1249,18 @@ void SsInternalPlayer::update(float delta_seconds) {
     // the tick it turns true, which a stopped track 0 under a running stack
     // would otherwise repeat every tick.
     const bool was_finished = ss_runtime_is_finished(runtime_ctx);
+    // The slots are handed elapsed time only while this animation plays: a slot
+    // moves an independent child by whatever it is handed, so holding the child
+    // with its parent is done here. Read before the update, so the tick the
+    // animation ends on still reaches the children. Only this top animation is
+    // asked, never a child, whose own end must not hold the grandchildren; and
+    // `is_playing` is track 0's, so an overlay that runs on after it does not
+    // keep the children moving.
+    const bool slots_run = ss_runtime_is_playing(runtime_ctx) && !ss_runtime_is_pausing(runtime_ctx);
     auto d = delta_seconds * 1000.0f;
+    // A start is reported by the first update the clock runs in. Cleared ahead of
+    // the handlers below, which may start another.
+    if (ss_runtime_is_clock_playing(runtime_ctx) && !ss_runtime_is_clock_pausing(runtime_ctx)) _start_unreported = false;
     ss_runtime_update(runtime_ctx, d);
 
     // `just_looped` is a pulse the runtime clears on entry to every update, so
@@ -1245,11 +1300,12 @@ void SsInternalPlayer::update(float delta_seconds) {
     // So does a mask coverage waiting on the size class its last draw picked,
     // and a track stack in motion, whose overlays and fades move the pose while
     // track 0's frame stands still — unless a pause holds them all.
-    if (previous_frame_no == draw_frame && !_needs_continuous_update() && !_overrides_dirty
-        && !_mask_resize_pending
+    if (previous_frame_no == draw_frame && !(slots_run && _needs_continuous_update())
+        && !_overrides_dirty && !_mask_resize_pending
         && !(stack_in_motion && !ss_runtime_is_clock_pausing(runtime_ctx))) return;
 
-    _seek_and_redraw(frame_no, delta_seconds, was_looped && _animationSelectedHash == animation_before_handlers);
+    _seek_and_redraw(frame_no, slots_run ? delta_seconds : 0.0f,
+                     was_looped && _animationSelectedHash == animation_before_handlers);
 }
 
 void SsInternalPlayer::_report_stopped_seek() {
@@ -4134,6 +4190,7 @@ bool SsInternalPlayer::_build_mesh_geometry(const DrawFrame& f, int p_idx,
 
 void SsInternalPlayer::_fetchAnimation() {
     _stopped_seek_reported_frame = -1;
+    _start_unreported = false;
     if ((_strAnimationSelected.is_empty() && _animationSelectedHash == 0) || _ssabRes.is_null()) {
         // Reset is the runtime's teardown and takes these with it. To this player an
         // empty SSAB is one more SSAB change, and those keep them.
@@ -4229,9 +4286,10 @@ void SsInternalPlayer::_fetchAnimation() {
         // stores the name before calling in here and returns early when it is
         // asked for the same one again, so a state machine re-asserting a typo
         // every frame logs a single line.
-        ERR_PRINT(vformat("[SS] %s has no animation %s.",
+        ERR_PRINT(vformat("[SS] %s has no animation %s. It has %s.",
                           ssab_label(_ssabRes),
-                          animation_label(_strAnimationSelected, _animationSelectedHash)));
+                          animation_label(_strAnimationSelected, _animationSelectedHash),
+                          quotedAnimationNames()));
         return;
     }
     _currentAnimationData = animation;

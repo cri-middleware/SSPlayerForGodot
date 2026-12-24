@@ -372,9 +372,10 @@ void SpriteStudioButton::_show() {
     player->setAnimation(animation);
     player->setAnimationSection(start, end);
     if (hold) {
-        // Stopped rather than paused, so the held frame fires no events.
+        // Stopped rather than paused, and shown rather than sought: a paused
+        // player and a seek both report the frame, and the held one fires no events.
         player->stop();
-        player->setFrameNo(start);
+        player->showFrame(start);
     } else {
         player->setLoopCount(-1);
         player->play();

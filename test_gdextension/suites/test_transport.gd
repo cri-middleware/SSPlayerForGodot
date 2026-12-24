@@ -122,6 +122,52 @@ func test_stop_ends_playback_without_rewinding() -> void:
 	near(player.get_frame_no(), reached, "stop() does not rewind")
 
 
+## `play()` rewinds, and what it rewinds to is drawn whatever is called right
+## after it. Holding or ending playback leaves no later step to bring it in.
+func test_play_shows_its_first_frame_even_when_held_or_stopped_at_once() -> void:
+	for call in ["pause", "stop"]:
+		player.set_frame_no(0.0)
+		var first: Transform2D = player.get_part_transform("POS_XYZ")
+		player.play()
+		for i in 5:
+			player.advance(dt)
+		ne(player.get_part_transform("POS_XYZ"), first, "the part has moved by frame 5")
+		player.play()
+		player.call(call)
+		player.advance(dt)
+		near(player.get_frame_no(), 0.0, "play() then %s(): the head is at the start" % call)
+		eq(player.get_part_transform("POS_XYZ"), first, "play() then %s(): and the part is drawn there" % call)
+
+
+## Setting a section moves the head to its start, and nothing steps a player that
+## is not running, so the move itself has to ask for the draw.
+func test_a_section_set_while_nothing_moves_is_drawn() -> void:
+	player.set_frame_no(5.0)
+	var there: Transform2D = player.get_part_transform("POS_XYZ")
+	for state in ["never played", "stopped", "finished", "paused"]:
+		player = make_player(BASIC)
+		player.set_animation("anime_1")
+		player.set_loop_count(1)
+		if state != "never played":
+			player.play()
+			player.advance(dt)
+		if state == "stopped":
+			player.stop()
+		elif state == "paused":
+			player.pause()
+		elif state == "finished":
+			for i in 60:
+				player.advance(dt)
+			ok(player.is_finished(), "finished: it ran out")
+		ne(player.get_part_transform("POS_XYZ"), there, "%s: the part is elsewhere" % state)
+		ok(player.set_animation_section(5, 20), "%s: the section is taken" % state)
+		for i in 3:
+			player.advance(dt)
+			near(player.get_frame_no(), 5.0, "%s: the head stands on the section's start" % state)
+			eq(player.get_part_transform("POS_XYZ"), there, "%s: and the part is drawn there" % state)
+		eq(player.is_playing(), state == "paused", "%s: the state is kept" % state)
+
+
 func test_the_head_can_be_placed_by_hand() -> void:
 	player.set_frame_no(7.0)
 	near(player.get_frame_no(), 7.0, "set_frame_no")
