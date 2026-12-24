@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [7.0.0] - 2026-12-24
+
+Built on [SpriteStudio-SDK v7.0.0](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/v7.0.0).
 
 ### Changed
 - **The start frame's events wait until playback moves.** `pause()` right after `play()` used to let
@@ -25,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A wrong animation name is answered with the right ones.** The error for a name the pack
   does not have, and the warning when `crossfade()`, `set_track_animation()` or
   `add_track_source()` refuses one, now end with the animations the pack has.
+- **The converter refuses the per-part Inheritance Settings.** A pack whose root's inheritance
+  rates differ from the defaults, or with a part that does not follow its parent's settings, fails
+  to convert with an error naming the parts. It used to convert and draw differently from
+  SpriteStudio, which deprecated these settings in version 6. SpriteStudio's "Convert Deprecated
+  Features To Ver.6 Compatible." bakes them into keys.
+- **The converter refuses a text part set as a mask.** It used to convert, then draw nothing for
+  the part and mask nothing. Now it fails with an error naming the parts; use a shape, 9-slice or
+  Mask part as the mask instead.
 - **The FlatBuffers headers are 26.12.11, up from 25.12.19.** A source build takes them from the
   `ss_player/flatbuffers` submodule, and `ss_player/format/` checks their version at compile
   time: after pulling, run `git submodule update --init ss_player/flatbuffers`. How a `.ssab` is
@@ -41,6 +51,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sent out its `user_data`, `signal_emitted` and `audio`, though nothing played.
 - **A re-import keeps the start frame's events that have not fired yet.** A pack converted again
   right after `play()`, before the player's first update, lost them.
+- **An effect carries on when only its independent playback changes.** Crossfading or switching to
+  an animation that keys the same effect part on the same frame, with independent playback set
+  differently, used to start the effect over.
+- **An `OVERRIDE_PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME` override set right after `play()` is kept.** On
+  a start frame that has a key for it, a color or cell override could go back to the animation at
+  once.
 
 ## [7.0.0-beta.2] - 2026-12-02
 
