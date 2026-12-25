@@ -390,6 +390,9 @@ private:
     bool _flip_v = false;
     Vector2 _offset;
     AnimationProcessMode _process_mode = ANIMATION_PROCESS_IDLE;
+    // How many frames had been drawn when frame_updated last went out.
+    uint64_t _announced_draw_count = 0;
+    void _emit_frame_updated();
     
     // flip_h / flip_v / offset as one matrix. Applied to the internal root canvas
     // item (so it is NOT part of the Node2D transform) and composed onto part

@@ -1275,6 +1275,8 @@ void SsInternalPlayer::update(float delta_seconds) {
     const Ref<SsParsedSsab> held_parse = _parsed;
     const ss::format::SsAnimeBinary* binary = _take_passed_events();
     const uint32_t animation_before_handlers = _animationSelectedHash;
+    _reported_landing_frame = _seek_pending ? _seek_landing_frame : -1;
+    _seek_pending = false;
 
     if (was_looped) {
         if (_event_sink) _event_sink->onAnimationLooped(_strAnimationSelected);
@@ -1288,8 +1290,7 @@ void SsInternalPlayer::update(float delta_seconds) {
     // change of the integer draw frame would drop a start-frame event (an audio
     // key on frame 0, say).
     _dispatch_passed_events(binary);
-    // The update that reports a seek's landing frame is over.
-    _seek_pending = false;
+    _reported_landing_frame = -1;
 
     // Read again rather than kept from the tick: a handler may have set up another
     // animation, and the old frame number on it is a pose it does not stand on.
@@ -1310,18 +1311,17 @@ void SsInternalPlayer::update(float delta_seconds) {
 
 void SsInternalPlayer::_report_stopped_seek() {
     if (!_seek_pending) return;
+    _seek_pending = false;
     // Only an update reports the frame a seek lands on, and a stopped player runs
     // none of its own. Only when the frame changes: an AnimationPlayer sets
     // frame_no every tick, and would fire a key once a tick while it holds a frame.
-    const int landing = _seek_landing_frame;
-    if (landing != _stopped_seek_reported_frame) {
-        _stopped_seek_reported_frame = landing;
-        ss_runtime_update(runtime_ctx, 0.0f);
-        const Ref<SsParsedSsab> held_parse = _parsed;
-        _dispatch_passed_events(_take_passed_events());
-    }
-    // A handler that sought elsewhere has its own landing frame for the next tick.
-    if (_seek_landing_frame == landing) _seek_pending = false;
+    if (_seek_landing_frame == _stopped_seek_reported_frame) return;
+    _stopped_seek_reported_frame = _seek_landing_frame;
+    _reported_landing_frame = _seek_landing_frame;
+    ss_runtime_update(runtime_ctx, 0.0f);
+    const Ref<SsParsedSsab> held_parse = _parsed;
+    _dispatch_passed_events(_take_passed_events());
+    _reported_landing_frame = -1;
 }
 
 const ss::format::SsAnimeBinary* SsInternalPlayer::_take_passed_events() {
@@ -2429,6 +2429,7 @@ void SsInternalPlayer::_drawAnimation(float frame_no, float delta_seconds, bool 
     // This draw is the one that picks the override layer up, whichever path
     // reached here — the owner's seek or the parent's child walk.
     _overrides_dirty = false;
+    _draw_count++;
 
     DrawFrame f = {};
     f.rs = RenderingServer::get_singleton();

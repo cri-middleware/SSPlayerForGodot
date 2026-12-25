@@ -335,6 +335,62 @@ func test_a_handler_can_seek_again_from_a_stopped_report() -> void:
 	eq(heard, [10, 0], "the handler's own seek reports on the next tick")
 
 
+## The handler runs while a tick is still going out, and the frame it seeks to is
+## the next tick's to report. Its mark went with the tick that was ending, so the
+## key there sounded, and on a player that had stopped it was not reported at all.
+func test_a_seek_from_a_handler_lands_like_any_other() -> void:
+	for how in ["playing", "stopped", "finished"]:
+		var heard: Array = []
+		var pb := _sound_player(heard)
+		var p = pb[0]
+		var backend = pb[1]
+		var step := 1.0 / maxf(1.0, float(p.get_frame_rate()))
+		var moved := [false]
+		var seek := func(_arg):
+			if moved[0]:
+				return
+			moved[0] = true
+			if how == "stopped":
+				p.stop()
+			heard.clear()
+			backend.frames.clear()
+			p.frame_no = 10.0
+		if how == "finished":
+			p.loop_count = 1
+			p.animation_finished.connect(seek)
+		else:
+			p.audio.connect(seek)
+		p.play()
+		for i in p.get_total_frames() + 5:
+			p.advance(step)
+			if moved[0]:
+				break
+		ok(moved[0], "%s: the handler ran" % how)
+		p.advance(step)
+		eq(heard, [10], "%s: the landing frame's key is reported" % how)
+		eq(backend.frames.has(10), false, "%s: but it is not sounded" % how)
+
+
+## MANUAL draws a seek without an advance(), and what follows a part has to
+## follow that drawing too.
+func test_manual_says_when_a_seek_or_an_override_redrew() -> void:
+	var process := func(): player.notification(Node.NOTIFICATION_INTERNAL_PROCESS)
+	player.play()
+	player.advance(dt)
+	frames.clear()
+	process.call()
+	eq(frames, [], "an advance() has already said so")
+	player.frame_no = 5.0
+	process.call()
+	eq(frames, [5.0], "once for the seek")
+	process.call()
+	eq(frames, [5.0], "and not again while nothing is drawn")
+	player.pause()
+	player.set_animation_section(3, 9)
+	process.call()
+	eq(frames, [5.0, 3.0], "a section moves the frame as well")
+
+
 func test_moving_track_0_is_a_seek_too() -> void:
 	var heard: Array = []
 	var pb := _sound_player(heard)

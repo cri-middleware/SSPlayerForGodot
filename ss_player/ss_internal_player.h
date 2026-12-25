@@ -188,7 +188,9 @@ public:
     // Whether an audio key on p_frame_no is where a seek landed rather than a key
     // the playhead crossed. A seek, playing or not, makes the next update report
     // the frame it landed on; that update's keys there are not sounded.
-    bool isSeekLanding(int p_frame_no) const { return _seek_pending && p_frame_no == _seek_landing_frame; }
+    bool isSeekLanding(int p_frame_no) const { return p_frame_no >= 0 && p_frame_no == _reported_landing_frame; }
+    // Goes up by one with every frame drawn, whatever asked for it.
+    uint64_t getDrawCount() const { return _draw_count; }
     // The loop pulse. The runtime clears it at the top of every update, so it only
     // reads true inside the tick that crossed.
     bool justLooped() const;
@@ -427,8 +429,12 @@ public:
     float getSourceEventThreshold(int64_t p_source) const;
 
 private:
-    // The frame the last seek landed on, until the update that reports it (see isSeekLanding).
+    // The frame the last seek landed on, until the update that reports it takes it
+    // over as _reported_landing_frame, before any handler can seek again.
     bool _seek_pending = false;
+    // The landing frame of the update whose events are going out, -1 for none (see isSeekLanding).
+    int _reported_landing_frame = -1;
+    uint64_t _draw_count = 0;
     int _stopped_seek_reported_frame = -1;
     // Track 0 has started and no update has reported its start frame yet, which a
     // pause puts off until resume(). The runtime does not say, and a re-import,

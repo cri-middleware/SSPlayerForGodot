@@ -225,31 +225,31 @@ void SSPlaybackPanel::_on_player_exiting() {
 
 void SSPlaybackPanel::_refresh_from_player() {
     if (!_player) {
+        _set_frame_range(0, 0);
         _updating = true;
-        _frame_slider->set_max(0.0);
         _frame_slider->set_value(0.0);
-        _frame_spin->set_max(0.0);
         _frame_spin->set_value(0.0);
-        _total_label->set_text("/ 0");
         _updating = false;
         _set_controls_enabled(false);
         return;
     }
 
     _set_controls_enabled(true);
-
-    _updating = true;
-
-    int total = _player->getTotalFrames();
-    int max_frame = total > 0 ? total - 1 : 0;
-    _frame_slider->set_max(max_frame);
-    _frame_spin->set_max(max_frame);
-    _total_label->set_text("/ " + String::num_int64(max_frame));
-
-    _updating = false;
-
+    _set_frame_range(_player->getStartFrame(), _player->getEndFrame());
     _sync_settings();
     _sync_playhead();
+}
+
+void SSPlaybackPanel::_set_frame_range(int p_start, int p_end) {
+    _updating = true;
+    for (Range *range : { static_cast<Range *>(_frame_slider), static_cast<Range *>(_frame_spin) }) {
+        // Either end pushes the other when they cross, so the old start goes first.
+        range->set_min(0.0);
+        range->set_max(p_end);
+        range->set_min(p_start);
+    }
+    _total_label->set_text("/ " + String::num_int64(p_end));
+    _updating = false;
 }
 
 void SSPlaybackPanel::_sync_settings() {
@@ -287,9 +287,13 @@ void SSPlaybackPanel::_notification(int p_what) {
             if (!_player) {
                 break;
             }
-            // Speed and Loop show node properties that the inspector, an undo
-            // or a script can change without telling the panel.
+            // Speed, Loop and the section show node properties that the
+            // inspector, an undo or a script can change without telling the panel.
             _sync_settings();
+            if (_frame_slider->get_min() != _player->getStartFrame() || _frame_slider->get_max() != _player->getEndFrame()) {
+                _set_frame_range(_player->getStartFrame(), _player->getEndFrame());
+                _sync_playhead();
+            }
             // Follow the playhead while the node animates in the editor.
             if (_player->isPlaying()) {
                 _sync_playhead();
@@ -332,7 +336,8 @@ void SSPlaybackPanel::_on_play_start_pressed() {
         return;
     }
     _player->setPlaybackDirection(SpriteStudioPlayer2D::PLAYBACK_DIRECTION_FORWARD, _player->getPlaybackStyle());
-    _player->play(0.0f);
+    // No argument: from the head of the section.
+    _player->play();
 }
 
 void SSPlaybackPanel::_on_play_pressed() {

@@ -634,6 +634,11 @@ void SpriteStudioPlayer2D::set_animation_process_mode(AnimationProcessMode p_mod
 
 SpriteStudioPlayer2D::AnimationProcessMode SpriteStudioPlayer2D::get_animation_process_mode() const { return _process_mode; }
 
+void SpriteStudioPlayer2D::_emit_frame_updated() {
+    _announced_draw_count = _internal->getDrawCount();
+    emit_signal(SNAME("frame_updated"), _internal->getFrameNo());
+}
+
 void SpriteStudioPlayer2D::advance(double p_delta) {
     _push_coverage_screen_scale();
     _push_self_modulate();
@@ -641,7 +646,7 @@ void SpriteStudioPlayer2D::advance(double p_delta) {
     _internal->update(p_delta);
     // Same post-update contract as an automatic tick: world matrices are final,
     // so part attachments mirror their parts before anything draws.
-    emit_signal(SNAME("frame_updated"), _internal->getFrameNo());
+    _emit_frame_updated();
 }
 
 void SpriteStudioPlayer2D::setSpeedScale(float p_speed) { _internal->setSpeed(p_speed); }
@@ -1173,12 +1178,15 @@ void SpriteStudioPlayer2D::_notification(int p_notification) {
                 _internal->update(get_process_delta_time());
                 // Post-update: world matrices are final this tick, so part
                 // attachments can mirror their parts in the same frame.
-                emit_signal(SNAME("frame_updated"), _internal->getFrameNo());
+                _emit_frame_updated();
             } else {
                 // MANUAL. `advance()` is playback, and an override is not, so a
                 // project that drives its own frames still gets the override on
                 // screen without having to step the animation to see it.
                 _internal->redraw_pending_overrides();
+                // That, a seek and a new animation draw without an advance(),
+                // and what follows a part has to follow the drawing.
+                if (_internal->getDrawCount() != _announced_draw_count) _emit_frame_updated();
             }
             // Audio voices advance independently of the animation's play/pause
             // state (fire-and-forget), so tick every frame the node processes.
@@ -1190,7 +1198,7 @@ void SpriteStudioPlayer2D::_notification(int p_notification) {
                 _push_self_modulate();
                 _push_canvas_item_defaults();
                 _internal->update(get_physics_process_delta_time());
-                emit_signal(SNAME("frame_updated"), _internal->getFrameNo());
+                _emit_frame_updated();
             }
             if (_audio_controller) _audio_controller->tick();
             break;
