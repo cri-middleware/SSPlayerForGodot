@@ -260,7 +260,7 @@ enum **OverridePriority**:
 
 - **OVERRIDE\_PRIORITY\_PERMANENT** = `2`
 
-    The override survives animation changes and is only removed by an explicit clear.
+    The override survives animation changes. An explicit clear removes it, and so does assigning a different [`ssab`](#ssab) or reimporting it.
 
 ### TrackBlend
 
@@ -319,7 +319,7 @@ Selecting a different animation stops playback at its start, even while another 
 
 If `true` (the default), the selected animation starts playing automatically when the scene runs. A node placed in a scene has no code calling [`play()`](#play) for it, so it plays.
 
-Turn it off for a node whose playback you drive yourself, or one that should hold its first frame as a pose. Note that autoplay starts at [`Node.NOTIFICATION_READY`](https://docs.godotengine.org/en/4.7/classes/class_node.html#class-node-constant-notification-ready), before an attached script's [`Node._ready()`](https://docs.godotengine.org/en/4.7/classes/class_node.html#class-node-method--ready) runs — so a script connecting [`animation_started`](#animation_started) there will not see the one autoplay fired.
+Turn it off for a node whose playback you drive yourself, or one that should hold its first frame as a pose. Autoplay starts at [`Node.NOTIFICATION_READY`](https://docs.godotengine.org/en/4.7/classes/class_node.html#class-node-constant-notification-ready), after the [`Node._ready()`](https://docs.godotengine.org/en/4.7/classes/class_node.html#class-node-method--ready) of a script attached to this node and before that of a script on its parent. A handler the parent connects there misses the [`animation_started`](#animation_started) autoplay fires, and a frame this node's own script sets there is lost: autoplay plays from the start.
 
 ### offset
 

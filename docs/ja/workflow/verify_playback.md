@@ -128,6 +128,7 @@ const OUT := "res://snapshot.png"
 func _initialize() -> void:
     var player = ClassDB.instantiate("SpriteStudioPlayer2D")
     player.set_animation_process_mode(2)  # ANIMATION_PROCESS_MANUAL
+    player.set_autoplay(false)  # 自動再生は最初のフレームへ戻してしまう
     root.add_child(player)
     player.set_ssab_resource(load(SSAB_PATH))
     player.set_animation(ANIMATION)
