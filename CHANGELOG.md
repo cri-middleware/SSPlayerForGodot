@@ -22,8 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   transparent over the part's whole rectangle.
 - **The plugin's Japanese messages are for the editor, not for the game.** They were registered as the
   game's own translations: with a Japanese locale, a label of the game reading "Stop" or
-  "Cancel" came out as garbled characters. The importer and the playback panel, which stayed in
-  English, are now in Japanese in a Japanese editor.
+  "Cancel" came out as garbled characters. The importer, which stayed in English, is now in
+  Japanese in a Japanese editor. The playback panel is in English.
 - **A missing `.ssab` of an instance part no longer crashes Godot.** When the instance's animation
   had the same name as one of the pack that plays it, that one was played instead, inside itself,
   without end. The part is now left out, after the error that names the file.
