@@ -29,7 +29,7 @@
 			<param index="1" name="ssab" type="SSABResource" />
 			<param index="2" name="player" type="Node" />
 			<description>
-				Called once per audio event the player passes while playing forward. [param payload] is the same dictionary [signal SpriteStudioPlayer2D.audio] carries ([code]part_index[/code], [code]part_name[/code], [code]frame_no[/code], [code]sound_list_name_hash[/code], [code]sound_name_hash[/code], [code]sound_name[/code], [code]loop_num[/code]). [param ssab] is the resource the sound was authored in - use [method SSABResource.get_sound_info] or [method SSABResource.get_sound_stream] to resolve it - and [param player] is the [SpriteStudioPlayer2D] that fired it.
+				Called once per audio event the player passes while playing forward, unless [member SpriteStudioPlayer2D.play_audio] is [code]false[/code]. [param payload] is the same dictionary [signal SpriteStudioPlayer2D.audio] carries ([code]part_index[/code], [code]part_name[/code], [code]frame_no[/code], [code]source[/code], [code]sound_list_name_hash[/code], [code]sound_name_hash[/code], [code]sound_name[/code], [code]loop_num[/code]). [param ssab] is the resource the sound was authored in - use [method SSABResource.get_sound_info] or [method SSABResource.get_sound_stream] to resolve it - and [param player] is the [SpriteStudioPlayer2D] that fired it.
 				The default implementation does nothing, so a backend that only wants to observe some events still silences the rest.
 			</description>
 		</method>
