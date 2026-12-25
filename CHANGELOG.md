@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **A seek from a signal handler lands like any other.** Setting `frame_no` while a signal of the
+  same tick was being handled played the sound on the frame it landed on. After `stop()`, or from
+  `animation_finished`, the landing frame's `user_data`, `signal_emitted` and `audio` did not come at
+  all. They now come on the next tick, and the sound does not play.
+- **Part attachments follow a seek under `ANIMATION_PROCESS_MANUAL`.** A seek, a new animation and a
+  part override are drawn there without `advance()`, but `frame_updated` was not emitted, so a
+  `SpriteStudioPartAttachment2D` stayed where it was. It is now emitted once for each such drawing.
+- **The playback panel works on a section that does not start at frame 0.** The scrubber and the
+  frame box cover the section's own frames, and *Play from start* starts at its first one.
+
 ## [7.0.0] - 2026-12-24
 
 Built on [SpriteStudio-SDK v7.0.0](https://github.com/cri-middleware/SpriteStudio-SDK/releases/tag/v7.0.0).

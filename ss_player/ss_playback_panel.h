@@ -93,6 +93,7 @@ private:
     void _refresh_from_player();
     void _sync_playhead();
     // Brings Loop and Speed in line with the player's properties.
+    void _set_frame_range(int p_start, int p_end);
     void _sync_settings();
     void _set_controls_enabled(bool p_enabled);
     // Loop and Speed write properties the scene saves, so a change is an edit
