@@ -434,6 +434,9 @@ private:
     bool _seek_pending = false;
     // The landing frame of the update whose events are going out, -1 for none (see isSeekLanding).
     int _reported_landing_frame = -1;
+    // Whether the runtime's loop pulses are the last tick's. It clears them on
+    // entry to an update, and a tick that finds the player stopped runs none.
+    bool _loops_current = false;
     uint64_t _draw_count = 0;
     int _stopped_seek_reported_frame = -1;
     // Track 0 has started and no update has reported its start frame yet, which a

@@ -3,6 +3,7 @@
 #include "ss_editor_plugin.h"
 
 #include "ss_player_node_2d.h"
+#include "ss_translation.h"
 
 #ifdef SPRITESTUDIO_GODOT_EXTENSION
 #include <godot_cpp/classes/button.hpp>
@@ -133,6 +134,10 @@ void SSEditorPlugin::make_visible(bool p_visible) {
 void SSEditorPlugin::_notification(int what) {
     switch (what) {
         case NOTIFICATION_ENTER_TREE: {
+            // Ahead of the UI, and no earlier: the editor empties its domain when
+            // it loads its own translations.
+            register_ss_translations();
+
             if (this->importer == nullptr) {
                 this->importer = memnew(SSImporter);
                 this->importer->set_name(String::utf8("SSImporter"));
@@ -185,6 +190,7 @@ void SSEditorPlugin::_notification(int what) {
                 this->importer->queue_free();
                 this->importer = nullptr;
             }
+            unregister_ss_translations();
         } break;
     }
 }

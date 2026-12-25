@@ -267,3 +267,18 @@ func test_flip_is_reported_back() -> void:
 	player.set_flip_v(true)
 	ok(player.is_flipped_h(), "flip_h")
 	ok(player.is_flipped_v(), "flip_v")
+
+
+## `just_looped` is about the tick that just ran, and a stopped player runs none.
+func test_a_stop_ends_the_loop_pulse() -> void:
+	player.set_animation_section(0, 3)
+	player.loop_count = -1
+	player.play()
+	for i in 4:
+		player.advance(dt)
+	ok(player.just_looped(), "the tick that wrapped reads true")
+	player.stop()
+	ok(player.just_looped(), "and still does before the next tick")
+	player.advance(dt)
+	not_ok(player.just_looped(), "a tick of the stopped player did not loop")
+	not_ok(player.track_just_looped(0), "nor did its track")

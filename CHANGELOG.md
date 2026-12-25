@@ -17,6 +17,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SpriteStudioPartAttachment2D` stayed where it was. It is now emitted once for each such drawing.
 - **The playback panel works on a section that does not start at frame 0.** The scrubber and the
   frame box cover the section's own frames, and *Play from start* starts at its first one.
+- **A multiply part no longer cuts a hole in a transparent target.** In a `CanvasGroup`, or a
+  `SubViewport` with a transparent background, what lay under a part set to Multiply turned
+  transparent over the part's whole rectangle.
+- **The plugin's Japanese messages are for the editor, not for the game.** They were registered as the
+  game's own translations: with a Japanese locale, a label of the game reading "Stop" or
+  "Cancel" came out as garbled characters. The importer and the playback panel, which stayed in
+  English, are now in Japanese in a Japanese editor.
+- **A missing `.ssab` of an instance part no longer crashes Godot.** When the instance's animation
+  had the same name as one of the pack that plays it, that one was played instead, inside itself,
+  without end. The part is now left out, after the error that names the file.
+- **Effects and nested instances start right inside an instance that starts partway.** After a seek
+  into the middle of a non-independent instance, those inside it were drawn as at its section's
+  start: for one frame while playing, and until the next frame when paused or stopped.
+- **`set_source_frame` on track 0's main source is a seek like `frame_no`.** The sound on the frame it
+  landed on played, and a stopped player did not report the frame's events.
+- **`just_looped()` and `track_just_looped()` go back to `false` after `stop()`.** They stayed `true`
+  for as long as the player was stopped.
+- **Gen AnimLib follows the start and end frames** set for an animation in SpriteStudio. The library
+  covered every frame and held the last one for the rest. Press it again to update a library.
 
 ## [7.0.0] - 2026-12-24
 

@@ -424,3 +424,20 @@ func test_a_pack_changed_on_disk_reloads_into_the_loaded_object() -> void:
 	var again: Resource = ResourceLoader.load(SCRATCH, "", ResourceLoader.CACHE_MODE_REPLACE)
 	ok(again == res, "the reload went into the object already loaded")
 	eq(res.get_animation_names(), load(RINGO).get_animation_names(), "which now holds Ringo")
+
+
+## Instance.ssab and the pack it plays each have an "anime_1". Without that pack
+## the instance parts used to play their own, inside itself, until the engine died.
+func test_an_instance_of_a_missing_pack_is_left_out() -> void:
+	var dir := "user://missing_pack"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := dir + "/Instance.ssab"
+	eq(DirAccess.copy_absolute("res://ssab_generated/overall/Instance.ssab", path), OK, "the pack is copied alone")
+	Engine.print_error_messages = false  # each part left out is reported
+	var p := make_player(path)
+	p.set_animation("anime_1")
+	Engine.print_error_messages = true
+	p.play()
+	p.advance(0.1)
+	ok(p.is_playing(), "the animation itself plays")
+	DirAccess.remove_absolute(path)
