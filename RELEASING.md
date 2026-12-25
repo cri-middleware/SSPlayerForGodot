@@ -6,7 +6,7 @@ Maintainers only. Contributors do not run any of this — see [CONTRIBUTING.md](
 
 Anyone with the Write role on this repository can cut a release: every step is a branch, a pull request, a tag, a workflow run or a Release, and the signing credentials are organization secrets, so nothing depends on whose machine runs it beyond the two checks in step 3 that no CI covers. You need `git` and `gh` 2.87 or later (run `gh auth login` once), plus the toolchain in [CONTRIBUTING.md](./CONTRIBUTING.md) for those checks. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash. Steps 1, 4 and 7 switch branches, so run them in a checkout of their own — a clone, or one made with `git worktree add` — not in one where other work is going on.
 
-A release is a tag on `main`, pushed first and built second. The version is written in one place, `ss_player/VERSION.txt`, and it holds the tag itself — `v7.0.0-beta.1` — which the build stamps, without the `v`, into the binaries. What a Release carries is the GDExtension add-on, `ssplayer-godot-extension-<godot>.zip` for the Godot API that `release.yml` builds against; the custom-module engine is built from source by whoever uses it. The SDK it ships is pinned on its own, in `scripts/SDK_VERSION.txt`. Branches follow git-flow: `develop` integrates, `main` holds released commits only, and `release/X.Y` lives for one release — cut from `develop` when the release ships `develop`'s work, or from the line's latest tag when it ships only fixes on top of it, and deleted once the release is out.
+A release is a tag on `main`, pushed first and built second. The version is written in one place, `ss_player/VERSION.txt`, and it holds the tag itself — `v7.0.0` — which the build stamps, without the `v`, into the binaries. What a Release carries is the GDExtension add-on, `ssplayer-godot-extension-<godot>.zip` for the Godot API that `release.yml` builds against; the custom-module engine is built from source by whoever uses it. The SDK it ships is pinned on its own, in `scripts/SDK_VERSION.txt`. Branches follow git-flow: `develop` integrates, `main` holds released commits only, and `release/X.Y` lives for one release — cut from `develop` when the release ships `develop`'s work, or from the line's latest tag when it ships only fixes on top of it, and deleted once the release is out.
 
 Every block runs as written in a new shell: it works out what it needs from the checkout, git and GitHub. One value is set by hand, written as a placeholder to fill in: `<version>`, the version being released, as in `7.0.1`, in steps 1 and 2. Left as it is, the line stops with a syntax error. A value that would not stop a command by itself when empty is read as `${VAR:?}`: an empty `RUN` would let the signing check in step 3 print nothing and pass.
 
@@ -14,7 +14,7 @@ An agent can run every block, but a person sorts the scan's summary in step 3, a
 
 ### 1. Branch
 
-A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, or `7.0.0` after `7.0.0-beta.1`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
+A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, as in `7.1.0`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
 
 For `develop`'s work:
 
@@ -140,7 +140,7 @@ gh run watch "${RUN:?}" --exit-status
 
 ### 6. Publish
 
-**A person runs this step**: the notes are a judgment, and a published Release is permanent. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) page, check that the add-on zip and `SHA256SUMS` are attached, edit the notes, and **Publish release** as the draft is marked: `scripts/release-channel.sh` made it a pre-release when a full release is already tagged, and left it to become Latest otherwise. Only a Release that becomes Latest deploys the site. Whatever the notes become, keep the changelog's line naming the SpriteStudio-SDK release: the CLI page sends CI users to it.
+**A person runs this step**: the notes are a judgment, and a published Release is permanent. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) page, check that the add-on zip and `SHA256SUMS` are attached, edit the notes, and **Publish release** as the draft is marked: `scripts/release-channel.sh` marked it as a pre-release if its version is a prerelease, and left a full release to become Latest. Only a Release that becomes Latest deploys the site. Whatever the notes become, keep the changelog's line naming the SpriteStudio-SDK release: the CLI page sends CI users to it.
 
 Publishing also starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForGodot/) and, at `demo/`, the Web demo it exports with the Release's add-on zip. Watch the run through, then open the site and the demo; the block waits up to a minute for the run, which appears a few seconds after the Release is published. A failed run leaves the Release published and the site as it was. Once the cause is fixed, re-run it with `gh run rerun <run-id>`, the run the block watched; a re-run builds the same tag.
 
@@ -246,7 +246,7 @@ Its check is the one nothing else in the pipeline does. `misc/spritestudio.gdext
 
 このリポジトリの Write ロールを持つ人なら誰でもリリースできます。どの手順もブランチ・プルリクエスト・タグ・ワークフローの実行・Release のいずれかで、署名の資格情報は組織の Secret なので、CI が受け持たない手順 3 の 2 つの確認を除けば、誰の手元で実行しても結果は変わりません。必要なのは `git` と `gh` 2.87 以降（最初に一度 `gh auth login`）で、その 2 つの確認には [CONTRIBUTING.md](./CONTRIBUTING.md) のツールチェーンも要ります。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。手順 1・4・7 はブランチを切り替えるので、ほかの作業をしていない専用のチェックアウト（クローンか、`git worktree add` で作ったもの）で実行してください。
 
-リリースは `main` 上のタグです。先にタグを push し、ビルドはその後です。バージョンが書かれているのは `ss_player/VERSION.txt` の 1 か所だけで、中身はタグそのもの（`v7.0.0-beta.1`）です。ビルドは `v` を除いた値をバイナリに刻みます。Release に載るのは GDExtension のアドオン、`release.yml` がビルドする Godot API 向けの `ssplayer-godot-extension-<godot>.zip` です。custom module 版のエンジンは、使う人がソースからビルドします。同梱する SDK のバージョンはこれとは別で、`scripts/SDK_VERSION.txt` で固定します。ブランチは git-flow です。`develop` が統合ブランチで、`main` にはリリース済みのコミットだけが入ります。`release/X.Y` は 1 回のリリースの間だけ使います。`develop` の作業を出すリリースなら `develop` から、タグの上に修正だけを載せるリリースならその系統の最新のタグから切り、リリースが済んだら消します。
+リリースは `main` 上のタグです。先にタグを push し、ビルドはその後です。バージョンが書かれているのは `ss_player/VERSION.txt` の 1 か所だけで、中身はタグそのもの（`v7.0.0`）です。ビルドは `v` を除いた値をバイナリに刻みます。Release に載るのは GDExtension のアドオン、`release.yml` がビルドする Godot API 向けの `ssplayer-godot-extension-<godot>.zip` です。custom module 版のエンジンは、使う人がソースからビルドします。同梱する SDK のバージョンはこれとは別で、`scripts/SDK_VERSION.txt` で固定します。ブランチは git-flow です。`develop` が統合ブランチで、`main` にはリリース済みのコミットだけが入ります。`release/X.Y` は 1 回のリリースの間だけ使います。`develop` の作業を出すリリースなら `develop` から、タグの上に修正だけを載せるリリースならその系統の最新のタグから切り、リリースが済んだら消します。
 
 どのブロックも、新しいシェルで書かれたとおりに実行できます。必要なものはチェックアウト・git・GitHub から求めます。手で設定する値は 1 つで、埋めるプレースホルダとして書いてあります。手順 1 と 2 の `<version>` で、リリースするバージョン（`7.0.1` など）です。埋めずに実行すると、その行は構文エラーで止まります。空でもそれだけでは止まらない値は `${VAR:?}` で読みます。`RUN` が空だと手順 3 の署名の確認が何も出力せずに通ってしまうためです。
 
@@ -254,7 +254,7 @@ Its check is the one nothing else in the pipeline does. `misc/spritestudio.gdext
 
 ### 1. ブランチ
 
-`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y` や、`7.0.0-beta.1` の後の `7.0.0` がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
+`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y`（`7.1.0` など）がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
 
 `develop` の作業を出すとき:
 
@@ -380,7 +380,7 @@ gh run watch "${RUN:?}" --exit-status
 
 ### 6. 公開
 
-**この手順は人が行います。** リリースノートの中身は判断が要り、公開した Release は取り消せないためです。[Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) ページで下書きを開き、アドオンの zip と `SHA256SUMS` が添付されていることを確かめ、リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、正式版のタグがすでにあれば pre-release にし、なければ Latest になるようにしてあります。サイトをデプロイするのは Latest になる Release だけです。ノートをどう書き換えても、SpriteStudio-SDK のリリースを示す CHANGELOG の行は残します。CLI のページが CI の利用者をそこへ案内しているためです。
+**この手順は人が行います。** リリースノートの中身は判断が要り、公開した Release は取り消せないためです。[Releases](https://github.com/cri-middleware/SSPlayerForGodot/releases) ページで下書きを開き、アドオンの zip と `SHA256SUMS` が添付されていることを確かめ、リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、プレリリースのバージョンなら pre-release にし、正式版なら Latest になるようにしてあります。サイトをデプロイするのは Latest になる Release だけです。ノートをどう書き換えても、SpriteStudio-SDK のリリースを示す CHANGELOG の行は残します。CLI のページが CI の利用者をそこへ案内しているためです。
 
 公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForGodot/) と、Release のアドオンの zip で書き出した Web デモ（`demo/`）をデプロイします。run を最後まで見届けてから、サイトとデモを開いて確かめます。run は Release の公開から数秒遅れて出るので、ブロックは最大 1 分待ちます。run が失敗しても Release は公開されたままで、サイトは元のまま残ります。原因を直したら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。再実行は同じタグをビルドします。
 
