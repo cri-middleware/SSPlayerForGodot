@@ -701,7 +701,7 @@
 		</member>
 		<member name="autoplay" type="bool" setter="set_autoplay" getter="is_autoplay" default="true">
 			If [code]true[/code] (the default), the selected animation starts playing automatically when the scene runs. A node placed in a scene has no code calling [method play] for it, so it plays.
-			Turn it off for a node whose playback you drive yourself, or one that should hold its first frame as a pose. Note that autoplay starts at [constant Node.NOTIFICATION_READY], before an attached script's [method Node._ready] runs — so a script connecting [signal animation_started] there will not see the one autoplay fired.
+			Turn it off for a node whose playback you drive yourself, or one that should hold its first frame as a pose. Autoplay starts at [constant Node.NOTIFICATION_READY], after the [method Node._ready] of a script attached to this node and before that of a script on its parent. A handler the parent connects there misses the [signal animation_started] autoplay fires, and a frame this node's own script sets there is lost: autoplay plays from the start.
 		</member>
 		<member name="offset" type="Vector2" setter="set_offset" getter="get_offset" default="Vector2(0, 0)">
 			The drawing offset of the animation. Useful for visually centering an animation without altering the node's Transform.
@@ -845,7 +845,7 @@
 			The override is held until another animation is set up. This is the default.
 		</constant>
 		<constant name="OVERRIDE_PRIORITY_PERMANENT" value="2" enum="OverridePriority">
-			The override survives animation changes and is only removed by an explicit clear.
+			The override survives animation changes. An explicit clear removes it, and so does assigning a different [member ssab] or reimporting it.
 		</constant>
 		<constant name="TRACK_BLEND_MIX" value="0" enum="TrackBlend">
 			The track pulls the pose below it toward its own pose, by its alpha. This is the default.
