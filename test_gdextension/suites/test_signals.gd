@@ -253,6 +253,27 @@ func test_a_seek_does_not_sound_the_frame_it_lands_on() -> void:
 		eq(backend.frames.has(10), false, "%s: but it is not sounded" % state)
 
 
+## The main source of track 0 is the playhead, so moving it is a seek as well.
+func test_a_seek_of_the_main_source_is_a_seek() -> void:
+	for state in ["playing", "paused", "stopped"]:
+		var heard: Array = []
+		var pb := _sound_player(heard)
+		var p = pb[0]
+		var step := 1.0 / maxf(1.0, float(p.get_frame_rate()))
+		p.play()
+		p.advance(step)
+		if state == "paused":
+			p.pause()
+		elif state == "stopped":
+			p.stop()
+		heard.clear()
+		pb[1].frames.clear()
+		p.set_source_frame(p.get_track_main_source(0), 10.0)
+		p.advance(step)
+		has(heard, 10, "%s: the landing frame's key is reported" % state)
+		eq(pb[1].frames.has(10), false, "%s: but it is not sounded" % state)
+
+
 func _pose(p: Node) -> String:
 	var pose := ""
 	for part in p.get_part_names():

@@ -736,7 +736,7 @@ bool SsInternalPlayer::isTrackFinished(int p_track) const {
 
 bool SsInternalPlayer::trackJustLooped(int p_track) const {
     SS_TRACK_OR_FAIL(p_track, false);
-    return ss_runtime_track_just_looped(runtime_ctx, (uint32_t)p_track);
+    return _loops_current && ss_runtime_track_just_looped(runtime_ctx, (uint32_t)p_track);
 }
 
 bool SsInternalPlayer::setTrackOutgoingEventThreshold(int p_track, float p_threshold) {
@@ -809,7 +809,7 @@ float SsInternalPlayer::getSourceWeight(int64_t p_source) const {
 bool SsInternalPlayer::setSourceFrame(int64_t p_source, float p_frame) {
     SS_SOURCE_OR_FAIL(p_source, false);
     if (!_mixing_applied(ss_runtime_set_source_frame(runtime_ctx, (uint32_t)p_source, p_frame))) return false;
-    if ((uint32_t)p_source == ss_runtime_get_track_main_source(runtime_ctx, 0)) _start_unreported = false;
+    if ((uint32_t)p_source == ss_runtime_get_track_main_source(runtime_ctx, 0)) _mark_seek_landing();
     return true;
 }
 
@@ -918,7 +918,7 @@ bool SsInternalPlayer::isPlaying() const {
 }
 
 bool SsInternalPlayer::justLooped() const {
-    return ss_runtime_just_looped(runtime_ctx);
+    return _loops_current && ss_runtime_just_looped(runtime_ctx);
 }
 
 bool SsInternalPlayer::isPlayingForward() const {
@@ -1235,6 +1235,7 @@ void SsInternalPlayer::update(float delta_seconds) {
     const bool stack_in_motion = ss_runtime_is_stack_in_motion(runtime_ctx);
     if (!ss_runtime_is_playing(runtime_ctx)
         && !(stack_in_motion && ss_runtime_is_clock_playing(runtime_ctx))) {
+        _loops_current = false;
         _report_stopped_seek();
         // A stopped or finished player does not reach the draw-dedup at the
         // bottom at all, so an override taken here would wait for the next
@@ -1262,6 +1263,7 @@ void SsInternalPlayer::update(float delta_seconds) {
     // the handlers below, which may start another.
     if (ss_runtime_is_clock_playing(runtime_ctx) && !ss_runtime_is_clock_pausing(runtime_ctx)) _start_unreported = false;
     ss_runtime_update(runtime_ctx, d);
+    _loops_current = true;
 
     // `just_looped` is a pulse the runtime clears on entry to every update, so
     // reading it right after the tick is what catches it.
@@ -2818,8 +2820,11 @@ Ref<SSABResource> SsInternalPlayer::_resolve_ssab_by_hash(uint32_t pack_hash, ui
             }
         }
     }
-    // Not external or not found; check current binary.
+    // Another pack's animation is not looked for here: this one often has one of
+    // the same name, and playing it in its own instance part would never end.
     if (!_ssabRes.is_null()) {
+        auto binary = _ssabRes->get_ss_anime_binary();
+        if (pack_hash != 0 && binary && pack_hash != binary->name_hash()) return Ref<SSABResource>();
         auto anim = _ssabRes->find_animation_by_hash(name_hash);
         if (anim) return _ssabRes;
     }
@@ -3054,11 +3059,12 @@ void SsInternalPlayer::_drive_instance_slot(InstanceChildState& state,
 
     if (r.transitioned) {
         // step() configured the child for the new key (section, direction,
-        // loop count) but did not start it. play() does: it snaps the child to
-        // the section start and clears its own slots' key memory. Without it an
-        // independent child never advances. The child has no event sink, so no
-        // animation_started is emitted for it.
-        child->play();
+        // loop count) but did not start it. play() does, and clears the child's
+        // own slots' key memory. Without it an independent child never advances.
+        // It starts on the frame it shows: a child that follows the parent can
+        // start partway, and its own slots are stepped from there below. The
+        // child has no event sink, so no animation_started is emitted for it.
+        child->play(r.child_frame_no);
     }
 
     if (!r.visible) {

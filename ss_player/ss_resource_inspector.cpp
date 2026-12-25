@@ -159,8 +159,10 @@ void SSResourceInspectorPlugin::_on_generate_animation_library_pressed(const Str
 
         float fps = (float)data->fps();
         if (fps <= 0.0f) fps = 60.0f;
-        int total_frames = data->total_frame();
-        float length = (float)total_frames / fps;
+        // The frames playback runs over, which can be fewer than the animation has.
+        const int first_frame = data->start_frame();
+        const int last_frame = MAX(first_frame, (int)data->end_frame());
+        float length = (float)(last_frame - first_frame + 1) / fps;
 
         Ref<Animation> anim;
         anim.instantiate();
@@ -178,15 +180,13 @@ void SSResourceInspectorPlugin::_on_generate_animation_library_pressed(const Str
         // Track 1: the playhead. Same story as above.
         int track_frame = anim->add_track(Animation::TYPE_VALUE);
         anim->track_set_path(track_frame, NodePath(".:frame_no"));
-        anim->track_insert_key(track_frame, 0.0, 0.0f);
-        // The player exposes frames 0..total_frame-1, and the last frame occupies
-        // the final 1/fps slice of `length`. Keying the last VALID frame at its own
-        // start time keeps the interpolated rate at exactly one frame per 1/fps and
-        // holds it until the clip ends; keying `total_frames` at `length` instead
-        // would push one frame past the animation and get clamped by the runtime.
-        const int max_frame = total_frames - 1;
-        if (max_frame > 0) {
-            anim->track_insert_key(track_frame, (double)max_frame / fps, (float)max_frame);
+        anim->track_insert_key(track_frame, 0.0, (float)first_frame);
+        // The last frame occupies the final 1/fps slice of `length`. Keying it at
+        // its own start time keeps the interpolated rate at exactly one frame per
+        // 1/fps and holds it until the clip ends; keying the frame after it at
+        // `length` instead would push one frame past the end.
+        if (last_frame > first_frame) {
+            anim->track_insert_key(track_frame, (double)(last_frame - first_frame) / fps, (float)last_frame);
         }
 
         anim->value_track_set_update_mode(track_frame, Animation::UPDATE_CONTINUOUS);

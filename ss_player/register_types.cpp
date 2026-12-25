@@ -38,7 +38,6 @@ static void editor_init_callback() {
 #include "ss_part_attachment_2d.h"
 #include "ss_button.h"
 #include "ssqb_resource.h"
-#include "ss_translation.h"
 
 static Ref<SSABResourceFormatLoader> ssab_loader;
 static Ref<SSABResourceFormatSaver> ssab_saver;
@@ -97,7 +96,6 @@ void unregister_ss_player_types() {
 void initialize_ss_player_module(ModuleInitializationLevel level) {
   if (level == MODULE_INITIALIZATION_LEVEL_SCENE) {
     register_ss_player_types();
-    register_ss_translations();
   }
 
 #ifdef TOOLS_ENABLED
@@ -131,7 +129,6 @@ void initialize_ss_player_module(ModuleInitializationLevel level) {
 void uninitialize_ss_player_module(ModuleInitializationLevel level) {
   if (level == MODULE_INITIALIZATION_LEVEL_SCENE) {
     unregister_ss_player_types();
-    unregister_ss_translations();
   }
 }
 
